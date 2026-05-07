@@ -1,0 +1,59 @@
+<?php
+
+namespace App\Models;
+
+// use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Database\Factories\UserFactory;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Notifications\Notifiable;
+
+#[Fillable(['name', 'email', 'cpf', 'data_nascimento', 'telefone', 'password', 'role', 'faixa', 'grau', 'filial_id'])]
+#[Hidden(['password', 'remember_token'])]
+class User extends Authenticatable
+{
+    /** @use HasFactory<UserFactory> */
+    use HasFactory, Notifiable;
+
+    /**
+     * Get the attributes that should be cast.
+     *
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'email_verified_at' => 'datetime',
+            'password' => 'hashed',
+            'role' => 'string',
+            'data_nascimento' => 'date',
+            'grau' => 'integer',
+        ];
+    }
+    
+        // Model User adaptado para Avante Jiu-Jitsu Manager
+        // Adicionar campos: role (super_admin ou professor), filial_id (nullable)
+        // Métodos helpers: isAdmin(), isProfessor()
+    
+        public function filial()
+        {
+            return $this->belongsTo(Filial::class, 'filial_id');
+        }
+
+        public function filiaisResponsaveis()
+        {
+            return $this->belongsToMany(Filial::class, 'filial_professor_responsavel', 'user_id', 'filial_id');
+        }
+    
+        public function isAdmin(): bool
+        {
+            return $this->role === 'super_admin';
+        }
+    
+        public function isProfessor(): bool
+        {
+            return $this->role === 'professor';
+        }
+}

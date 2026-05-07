@@ -1,0 +1,47 @@
+# Logs
+*.log
+
+# Sistema
+.DS_Store
+Thumbs.db
+
+# Ambiente
+.env
+.env.*
+!.env.example
+
+# IDEs
+.idea/
+.vscode/
+.cursor/
+.zed/
+.codex/
+
+# Laravel
+/vendor/
+/node_modules/
+/public/build/
+/public/hot
+/public/storage
+/storage/*.key
+/storage/pail
+.phpunit.result.cache
+.phpactor.json
+_ide_helper.php
+
+# Docker / MySQL
+storage/mysql/
+*.sock
+*.pid
+*.cnf
+*.index
+ib*
+auto.cnf
+binlog.*
+mysql.sock
+
+# Banco temporário
+*.sqlite
+
+# Outros
+cookies*.txt

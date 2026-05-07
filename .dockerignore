@@ -1,0 +1,11 @@
+node_modules
+npm-debug.log
+.git
+.gitignore
+.env.example
+.editorconfig
+/storage
+storage/logs/*
+storage/mysql/*
+storage/app/*
+/bootstrap/cache/*
