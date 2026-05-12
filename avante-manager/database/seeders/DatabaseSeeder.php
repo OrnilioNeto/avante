@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Hash;
 
 class DatabaseSeeder extends Seeder
 {
@@ -15,43 +16,26 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // Criar super admin, uma filial, um professor e alguns alunos
-        $filial = \App\Models\Filial::firstOrCreate(
-            ['nome' => 'Avante Centro'],
-            ['status' => 'ativo']
-        );
+        // ⚠️ IMPORTANTE: Defina ADMIN_PASSWORD no seu .env ou .env.production antes de executar
+        $adminPassword = env('ADMIN_PASSWORD');
+        
+        if (!$adminPassword) {
+            $this->command->warn('⚠️  AVISO: ADMIN_PASSWORD não definida no .env!');
+            $this->command->warn('   Defina uma senha forte em seu arquivo .env/.env.production');
+            $this->command->warn('   Exemplo: ADMIN_PASSWORD=SenhaForte@123456');
+            $adminPassword = 'ChangeMe@123456'; // Fallback para dev apenas
+        }
 
         \App\Models\User::updateOrCreate(
             ['email' => 'admin@avante.test'],
             [
                 'name' => 'Super Admin',
-                'password' => bcrypt('password'),
+                'password' => Hash::make($adminPassword),
                 'role' => 'super_admin',
                 'filial_id' => null,
             ]
         );
-
-        \App\Models\User::updateOrCreate(
-            ['email' => 'prof@avante.test'],
-            [
-                'name' => 'Professor Exemplo',
-                'password' => bcrypt('password'),
-                'role' => 'professor',
-                'filial_id' => $filial->id,
-            ]
-        );
-
-        $faker = \Faker\Factory::create();
-        for ($i = 0; $i < 5; $i++) {
-            \App\Models\Aluno::create([
-                'nome' => $faker->name(),
-                'telefone' => $faker->phoneNumber(),
-                'data_inicio' => now()->subDays(rand(0, 365)),
-                'faixa' => 'branca',
-                'grau' => rand(0, 9),
-                'status' => 'ativo',
-                'filial_id' => $filial->id,
-            ]);
-        }
+        
+        $this->command->info('✅ Super Admin criado/atualizado com sucesso');
     }
 }

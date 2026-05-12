@@ -10,7 +10,11 @@
         body{font-family:'Segoe UI',Arial,sans-serif;background:radial-gradient(circle at top left,rgba(47,107,50,.08),transparent 30%),linear-gradient(180deg,#eff4ef 0%,#f8faf7 34%,#edf2ee 100%);color:var(--text);min-height:100vh}
         nav{background:linear-gradient(90deg,#0f1511 0%,#223026 45%,#7e1d3d 100%);color:white;padding:14px 22px;display:flex;gap:12px;align-items:center;box-shadow:0 10px 30px rgba(15,21,17,.24);position:sticky;top:0;z-index:20;border-bottom:1px solid rgba(255,255,255,.08)}
         .brand{display:flex;gap:10px;align-items:center}
-        .brand img{width:34px;height:34px;filter:drop-shadow(0 4px 10px rgba(0,0,0,.25))}
+        .brand img{width:34px;height:34px;object-fit:cover;border-radius:10px;filter:drop-shadow(0 4px 10px rgba(0,0,0,.25))}
+        .user-chip{display:flex;align-items:center;gap:10px;color:#fff;margin-left:12px}
+        .user-chip__avatar{width:32px;height:32px;border-radius:50%;object-fit:cover;border:2px solid rgba(255,255,255,.35);background:#edf2ee;box-shadow:0 6px 18px rgba(0,0,0,.18)}
+        .user-chip__avatar--fallback{display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:#1a221c;background:linear-gradient(135deg,#edf4ed 0%,#fff 100%)}
+        .user-chip__name{font-weight:700;white-space:nowrap}
         nav a{color:rgba(255,255,255,.92);text-decoration:none;padding:9px 13px;border-radius:999px;transition:all 0.18s;font-weight:600;font-size:14px}
         nav a:hover{background:rgba(255,255,255,.12);transform:translateY(-1px)}
         .spacer{flex:1}
@@ -72,10 +76,9 @@
     @unless(request()->routeIs('login') || request()->routeIs('login.perform'))
     <nav>
         <div class="brand">
-            <img src="/images/logo.svg" alt="Avante">
+            <img src="/images/avante.jpeg" alt="Avante">
             <strong>Avante</strong>
         </div>
-        <a href="{{ url('/') }}">Home</a>
         @auth
             <a href="{{ route('dashboard') }}">Painel</a>
         @endauth
@@ -88,7 +91,15 @@
             @endif
             <a href="{{ route('convites.index') }}">Convites</a>
             <a href="{{ route('alunos.index') }}">Alunos</a>
-            <span style="color:white;margin-left:12px">{{ auth()->user()->name }}</span>
+            <div class="user-chip">
+                @php($avatar = auth()->user()->profile_photo ? asset('storage/' . auth()->user()->profile_photo) : null)
+                @if($avatar)
+                    <img src="{{ $avatar }}" alt="Foto de perfil" class="user-chip__avatar">
+                @else
+                    <div class="user-chip__avatar user-chip__avatar--fallback">{{ strtoupper(mb_substr(auth()->user()->name ?? 'U', 0, 1)) }}</div>
+                @endif
+                <span class="user-chip__name">{{ auth()->user()->name }}</span>
+            </div>
             <form method="POST" action="{{ route('logout') }}" style="margin-left:12px">
                 @csrf
                 <button type="submit" class="btn-danger" style="padding:8px 12px">Logout</button>

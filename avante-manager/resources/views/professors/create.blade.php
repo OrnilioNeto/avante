@@ -14,7 +14,7 @@
 </div>
 @endif
 
-<form method="POST" action="{{ route('professors.store') }}" style="display:grid;grid-template-columns:1fr 1fr;gap:14px;background:#fff;padding:20px;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,0.08)">
+<form method="POST" action="{{ route('professors.store') }}" enctype="multipart/form-data" style="display:grid;grid-template-columns:1fr 1fr;gap:14px;background:#fff;padding:20px;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,0.08)">
     @csrf
 
     <div>
@@ -40,6 +40,11 @@
     <div>
         <label>Email</label>
         <input type="email" name="email" value="{{ old('email') }}" required style="width:100%" />
+    </div>
+
+    <div>
+        <label>Foto de Perfil</label>
+        <input type="file" name="profile_photo" accept="image/*" style="width:100%" />
     </div>
 
     <div>

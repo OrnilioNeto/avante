@@ -147,7 +147,6 @@ class AlunoController extends Controller
             'data_nascimento' => 'required|date',
             'telefone' => 'required|string|max:50',
             'email' => 'required|email|max:255',
-            'cpf' => 'nullable|string|max:20|unique:alunos,cpf,' . $aluno->id,
             'data_inicio' => 'required|date',
             'modalidades' => 'required|array|min:1',
             'modalidades.*' => 'string|max:100',
@@ -165,6 +164,9 @@ class AlunoController extends Controller
             'status' => 'required|in:ativo,inativo,pausado',
             'filial_id' => 'nullable|exists:filials,id',
         ]);
+
+        // CPF is locked after creation. Preserve the original value on update.
+        $data['cpf'] = $aluno->cpf;
 
         $data['tem_responsavel'] = $request->boolean('tem_responsavel');
 

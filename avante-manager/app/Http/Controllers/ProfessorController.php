@@ -34,7 +34,7 @@ class ProfessorController extends Controller
         $this->ensureAdmin();
         $data = $request->validate([
             'name' => 'required|string|max:255',
-            'cpf' => 'required|string|max:20|unique:users,cpf',
+            'cpf' => 'required|string|max:20',
             'data_nascimento' => 'required|date',
             'telefone' => 'required|string|max:50',
             'email' => 'required|email|unique:users,email',
@@ -42,7 +42,20 @@ class ProfessorController extends Controller
             'grau' => 'required|integer|min:0|max:20',
             'password' => 'required|string|min:6|confirmed',
             'filial_id' => 'nullable|exists:filials,id',
+            'profile_photo' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
         ]);
+
+        $data['cpf'] = $this->normalizeCpf($data['cpf']);
+        $cpfExists = User::where('role', 'professor')
+            ->whereRaw("REPLACE(REPLACE(REPLACE(REPLACE(cpf, '.', ''), '-', ''), '/', ''), ' ', '') = ?", [$data['cpf']])
+            ->exists();
+        if ($cpfExists) {
+            return back()->withInput()->withErrors(['cpf' => 'O CPF informado já está cadastrado.']);
+        }
+
+        if ($request->hasFile('profile_photo')) {
+            $data['profile_photo'] = $request->file('profile_photo')->store('profile-photos', 'public');
+        }
 
         $data['role'] = 'professor';
         $data['password'] = Hash::make($data['password']);
@@ -63,7 +76,6 @@ class ProfessorController extends Controller
         $this->ensureAdmin();
         $data = $request->validate([
             'name' => 'required|string|max:255',
-            'cpf' => 'required|string|max:20|unique:users,cpf,' . $professor->id,
             'data_nascimento' => 'required|date',
             'telefone' => 'required|string|max:50',
             'email' => 'required|email|unique:users,email,' . $professor->id,
@@ -71,7 +83,27 @@ class ProfessorController extends Controller
             'grau' => 'required|integer|min:0|max:20',
             'filial_id' => 'nullable|exists:filials,id',
             'password' => 'nullable|string|min:6|confirmed',
+            'profile_photo' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
         ]);
+
+        // CPF is locked after the professor is created. Keep the original value on every update.
+        $data['cpf'] = $professor->cpf;
+
+        if (Auth::user()?->isProfessor()) {
+            $data['filial_id'] = Auth::user()->filial_id;
+        }
+
+        if (empty($data['filial_id']) && !empty($professor->filial_id)) {
+            $data['filial_id'] = $professor->filial_id;
+        }
+
+        if (empty($data['filial_id']) && $professor->filiaisResponsaveis()->exists()) {
+            $data['filial_id'] = $professor->filiaisResponsaveis()->orderBy('filials.id')->value('filials.id');
+        }
+
+        if ($request->hasFile('profile_photo')) {
+            $data['profile_photo'] = $request->file('profile_photo')->store('profile-photos', 'public');
+        }
 
         if (!empty($data['password'])) {
             $data['password'] = Hash::make($data['password']);
@@ -95,5 +127,10 @@ class ProfessorController extends Controller
         if (!Auth::user()?->isAdmin()) {
             abort(403, 'Apenas administradores podem gerenciar professores.');
         }
+    }
+
+    private function normalizeCpf(string $cpf): string
+    {
+        return preg_replace('/\D+/', '', $cpf) ?? $cpf;
     }
 }

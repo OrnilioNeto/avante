@@ -14,9 +14,24 @@
 </div>
 @endif
 
-<form method="POST" action="{{ route('professors.update', $professor) }}" style="display:grid;grid-template-columns:1fr 1fr;gap:14px;background:#fff;padding:20px;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,0.08)">
+<form method="POST" action="{{ route('professors.update', $professor) }}" enctype="multipart/form-data" style="display:grid;grid-template-columns:1fr 1fr;gap:14px;background:#fff;padding:20px;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,0.08)">
     @csrf
     @method('PUT')
+
+    <div style="grid-column:1/-1;display:flex;align-items:center;gap:14px;padding:14px;border:1px solid #e3e7e3;border-radius:14px;background:#f8faf7">
+        <div style="width:72px;height:72px;border-radius:50%;overflow:hidden;background:#edf2ee;border:1px solid #dbe4db;display:flex;align-items:center;justify-content:center">
+            @if($professor->profile_photo)
+                <img src="{{ asset('storage/' . $professor->profile_photo) }}" alt="Foto atual" style="width:100%;height:100%;object-fit:cover">
+            @else
+                <span style="font-weight:800;color:#5c6b61">{{ strtoupper(mb_substr($professor->name, 0, 1)) }}</span>
+            @endif
+        </div>
+        <div style="flex:1">
+            <label>Foto de Perfil</label>
+            <input type="file" name="profile_photo" accept="image/*" style="width:100%" />
+            <small style="display:block;margin-top:6px;color:#5c6b61">Envie uma nova imagem para substituir a foto atual.</small>
+        </div>
+    </div>
 
     <div>
         <label>Nome</label>
@@ -25,7 +40,10 @@
 
     <div>
         <label>CPF</label>
-        <input type="text" name="cpf" value="{{ old('cpf', $professor->cpf) }}" required style="width:100%" />
+        <div style="width:100%;padding:13px 14px;border-radius:14px;border:1px solid #d7e1d6;background:#f4f7f3;color:#5c6b61">
+            {{ $professor->cpf ?: '-' }}
+        </div>
+        <small style="display:block;margin-top:6px;color:#5c6b61">O CPF fica bloqueado após o cadastro e não pode ser alterado.</small>
     </div>
 
     <div>

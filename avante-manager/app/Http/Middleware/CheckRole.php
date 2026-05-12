@@ -4,18 +4,12 @@ namespace App\Http\Middleware;
 
 use Closure;
 use Illuminate\Http\Request;
-    // Middleware CheckRole - Verifica se usuário tem role de super_admin ou professor
-    // Usar quando definir rotas, ex: Route::middleware('role:super_admin')
 use Symfony\Component\HttpFoundation\Response;
 
-        if (!auth()->check()) {
-            return redirect('/login');
-        }
-        
-        if ($role && auth()->user()->role !== $role) {
-            abort(403, 'Unauthorized. Required role: ' . $role);
-        }
-        
+/**
+ * CheckRole Middleware - Verifica se usuário tem a role necessária
+ * Usar quando definir rotas, ex: Route::middleware('role:super_admin,professor')
+ */
 class CheckRole
 {
     /**
@@ -23,8 +17,19 @@ class CheckRole
      *
      * @param  Closure(Request): (Response)  $next
      */
-    public function handle(Request $request, Closure $next): Response
+    public function handle(Request $request, Closure $next, ...$roles): Response
     {
+        if (!auth()->check()) {
+            return redirect('/login');
+        }
+        
+        $userRole = auth()->user()->role;
+        
+        if (!in_array($userRole, $roles)) {
+            abort(403, 'Unauthorized. Required roles: ' . implode(', ', $roles) . '. Your role: ' . $userRole);
+        }
+        
         return $next($request);
     }
 }
+

@@ -33,7 +33,7 @@ class ConviteAluno extends Model
 
     public function isValid(): bool
     {
-        if (!$this->active || $this->used_at) {
+        if (!$this->active) {
             return false;
         }
 

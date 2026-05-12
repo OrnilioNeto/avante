@@ -1,14 +1,34 @@
 @extends('layouts.app')
 
-@section('content')
-<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
-    <h1>Alunos</h1>
-    <a href="{{ route('alunos.create') }}" class="btn btn-primary">+ Novo aluno</a>
-</div>
+@section('page_styles')
+@include('partials.dashboard-styles')
+@endsection
 
-<div class="card">
-    <div class="card-body">
-        <div class="table-responsive">
+@section('content')
+<div class="dashboard-shell">
+    <section class="dashboard-hero" style="border-radius:12px;padding:18px">
+        <div class="dashboard-hero__grid">
+            <div>
+                <span class="dashboard-hero__eyebrow">Alunos</span>
+                <h1>Alunos</h1>
+                <p>Gerencie registros, edite detalhes e insira novos alunos rapidamente.</p>
+                <div class="dashboard-actions">
+                    <a href="{{ route('alunos.create') }}" class="primary">+ Novo aluno</a>
+                </div>
+            </div>
+            <div class="dashboard-hero__meta">
+                <div class="hero-stat">
+                    <span class="hero-stat__label">Total</span>
+                    <span class="hero-stat__value">{{ $alunos->count() }}</span>
+                    <span class="hero-stat__hint">Registros visíveis nesta lista</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="card">
+        <div class="card-body">
+            <div class="table-responsive">
         <table class="table table-sm align-middle">
     <thead>
     <tr>

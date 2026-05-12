@@ -1,7 +1,31 @@
 @extends('layouts.app')
 
+@section('page_styles')
+@include('partials.dashboard-styles')
+@endsection
+
 @section('content')
-<h1>Editar Aluno</h1>
+<div class="dashboard-shell">
+    <section class="dashboard-hero" style="border-radius:12px;padding:18px">
+        <div class="dashboard-hero__grid">
+            <div>
+                <span class="dashboard-hero__eyebrow">Alunos</span>
+                <h1>Editar: {{ $aluno->nome }}</h1>
+                <p>Atualize os dados do aluno e registre mudanças de faixa ou status.</p>
+                <div class="dashboard-actions">
+                    <a href="{{ route('alunos.show', $aluno) }}" class="secondary">Ver perfil</a>
+                    <a href="{{ route('alunos.index') }}" class="secondary">Voltar</a>
+                </div>
+            </div>
+            <div class="dashboard-hero__meta">
+                <div class="hero-stat">
+                    <span class="hero-stat__label">Status</span>
+                    <span class="hero-stat__value">{{ $aluno->status }}</span>
+                    <span class="hero-stat__hint">Edição do registro</span>
+                </div>
+            </div>
+        </div>
+    </section>
 
 @if($errors->any())
     <div style="background:#ffebee;border-left:4px solid #c62828;padding:12px;margin-bottom:16px">
@@ -40,7 +64,10 @@
 
     <div>
         <label>CPF</label>
-        <input type="text" name="cpf" value="{{ old('cpf', $aluno->cpf) }}" style="width:100%" placeholder="000.000.000-00" />
+        <div style="width:100%;padding:13px 14px;border-radius:14px;border:1px solid #d7e1d6;background:#f4f7f3;color:#5c6b61">
+            {{ $aluno->cpf ?: '-' }}
+        </div>
+        <small style="display:block;margin-top:6px;color:#5c6b61">O CPF fica bloqueado após o cadastro e não pode ser alterado.</small>
     </div>
 
     <div>
@@ -150,6 +177,8 @@
         <button type="submit">Atualizar Aluno</button>
     </div>
 </form>
+
+</div>
 
 <script>
 (function() {

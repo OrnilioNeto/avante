@@ -73,13 +73,7 @@
                     <input type="password" name="password" required>
                 </div>
                 <button type="submit" class="login-submit">Entrar</button>
-            </form>
-
-            <div class="login-hint">
-                <p><strong>Credenciais de teste:</strong></p>
-                <p><strong>Admin:</strong> admin@avante.test / password</p>
-                <p><strong>Professor:</strong> prof@avante.test / password</p>
-            </div>
+            </form> 
         </div>
     </section>
 </div>

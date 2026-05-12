@@ -1,7 +1,31 @@
 @extends('layouts.app')
 
+@section('page_styles')
+@include('partials.dashboard-styles')
+@endsection
+
 @section('content')
-<h1 style="margin-bottom:20px">Detalhes do Aluno</h1>
+<div class="dashboard-shell">
+    <section class="dashboard-hero" style="border-radius:12px;padding:18px">
+        <div class="dashboard-hero__grid">
+            <div>
+                <span class="dashboard-hero__eyebrow">Aluno</span>
+                <h1>{{ $aluno->nome }}</h1>
+                <p>{{ $aluno->filial?->nome ?: 'Sem filial' }} • {{ $aluno->faixa }} / {{ $aluno->grau }}</p>
+                <div class="dashboard-actions">
+                    <a href="{{ route('alunos.edit', $aluno) }}" class="primary">Editar aluno</a>
+                    <a href="{{ route('alunos.index') }}" class="secondary">Voltar</a>
+                </div>
+            </div>
+            <div class="dashboard-hero__meta">
+                <div class="hero-stat">
+                    <span class="hero-stat__label">Status</span>
+                    <span class="hero-stat__value">{{ $aluno->status }}</span>
+                    <span class="hero-stat__hint">Informação principal do aluno</span>
+                </div>
+            </div>
+        </div>
+    </section>
 
 @if(session('success'))
     <div class="alert" style="margin-bottom:18px">{{ session('success') }}</div>
@@ -226,8 +250,9 @@
 </div>
 @endif
 
-<div style="display:flex;justify-content:flex-end;gap:12px;margin-top:24px">
-    <a href="{{ route('alunos.edit', $aluno) }}" class="btn btn-primary">Editar</a>
-    <a href="{{ route('alunos.index') }}" class="btn btn-outline-danger">Voltar</a>
+    <div style="display:flex;justify-content:flex-end;gap:12px;margin-top:24px">
+        <a href="{{ route('alunos.edit', $aluno) }}" class="btn btn-primary">Editar</a>
+        <a href="{{ route('alunos.index') }}" class="btn btn-outline-danger">Voltar</a>
+    </div>
 </div>
 @endsection
