@@ -33,7 +33,7 @@ services:
       MYSQL_USER: avante_user
       MYSQL_PASSWORD: avante_password
     ports:
-      - "3306:3306"
+      - "3307:3306"
     volumes:
       - mysql_data:/var/lib/mysql
     networks:
@@ -43,7 +43,7 @@ services:
     image: nginx:alpine
     container_name: avante_nginx
     ports:
-      - "8001:80"
+      - "8080:80"
     volumes:
       - ./avante-manager:/app
       - ./nginx.conf:/etc/nginx/conf.d/default.conf

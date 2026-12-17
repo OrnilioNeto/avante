@@ -30,7 +30,7 @@ class AlunoController extends Controller
         $monthsToNext = $this->monthsToNextGraduation($aluno->faixa, $aluno->grau);
         $baseDate = $aluno->data_ultima_graduacao ?? $aluno->data_inicio;
         $proximaGraduacao = $baseDate ? Carbon::parse($baseDate)->copy()->addMonths($monthsToNext) : null;
-        $mensalidadeStatus = $this->mensalidadeStatus((int) ($aluno->dia_mensalidade ?? 0));
+        $mensalidadeStatus = $aluno->mensalidadeResumo();
 
         return view('alunos.show', compact('aluno', 'proximaGraduacao', 'monthsToNext', 'mensalidadeStatus'));
     }
@@ -204,7 +204,7 @@ class AlunoController extends Controller
             'modalidades.*' => 'string|max:100',
             'faixa' => 'required|string|max:50',
             'grau' => 'required|integer|min:0|max:20',
-                'dia_mensalidade' => 'required|integer|min:1|max:31',
+            'dia_mensalidade' => 'required|integer|min:1|max:31',
             'valor_mensalidade' => 'required|numeric|min:0',
             'data_ultima_graduacao' => 'nullable|date',
             'horario_treino_id' => 'required|exists:horario_treinos,id',
@@ -243,23 +243,4 @@ class AlunoController extends Controller
         return $param?->meses_para_proxima_graduacao ?? 6;
     }
 
-        private function mensalidadeStatus(int $day): array
-        {
-            if ($day < 1 || $day > 31) {
-                return ['label' => 'Sem vencimento', 'class' => 'neutral', 'next_due' => null];
-            }
-
-            $today = Carbon::today();
-            $nextDue = Carbon::create($today->year, $today->month, min($day, $today->daysInMonth))->startOfDay();
-
-            if ($today->lt($nextDue)) {
-                return ['label' => 'Em dia', 'class' => 'ok', 'next_due' => $nextDue];
-            }
-
-            if ($today->equalTo($nextDue)) {
-                return ['label' => 'Vence hoje', 'class' => 'warning', 'next_due' => $nextDue];
-            }
-
-            return ['label' => 'Vencida', 'class' => 'late', 'next_due' => $nextDue];
-        }
 }

@@ -65,8 +65,8 @@
             <form method="POST" action="{{ route('login.perform') }}" class="login-fields">
                 @csrf
                 <div>
-                    <label>Email ou CPF</label>
-                    <input type="text" name="login" required value="{{ old('login') }}">
+                    <label>CPF do aluno ou do responsável</label>
+                    <input type="text" name="login" required value="{{ old('login') }}" placeholder="Digite o CPF">
                 </div>
                 <div>
                     <label>Senha</label>
@@ -74,6 +74,11 @@
                 </div>
                 <button type="submit" class="login-submit">Entrar</button>
             </form> 
+
+            <div class="login-hint">
+                <p>Use o CPF cadastrado no aluno. Quando o aluno não tiver CPF próprio, o acesso será pelo CPF do responsável.</p>
+                <p>A senha é a que foi criada no cadastro.</p>
+            </div>
         </div>
     </section>
 </div>

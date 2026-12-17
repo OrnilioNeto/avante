@@ -22,6 +22,16 @@ class DashboardController extends Controller
         $user = Auth::user();
         $today = Carbon::today();
 
+        if ($user->isAluno()) {
+            $aluno = Aluno::findByAccessCpf((string) $user->cpf);
+
+            if (!$aluno) {
+                abort(404, 'Não foi possível localizar os dados do aluno para este acesso.');
+            }
+
+            return redirect()->route('alunos.show', $aluno);
+        }
+
         $alunosQuery = Aluno::query()->with(['filial', 'mensalidades']);
         if ($user->isProfessor() && $user->filial_id) {
             $alunosQuery->where('filial_id', $user->filial_id);

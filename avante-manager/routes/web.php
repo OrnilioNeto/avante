@@ -20,7 +20,7 @@ Route::post('logout', [LoginController::class, 'logout'])->name('logout');
 
 Route::resource('filials', FilialController::class);
 Route::resource('professors', ProfessorController::class);
-Route::resource('alunos', AlunoController::class);
+Route::resource('alunos', AlunoController::class)->middleware('auth');
 Route::post('/alunos/{aluno}/graduacao', [AlunoController::class, 'storeGraduacao'])->name('alunos.graduacao.store')->middleware('auth');
 Route::post('/alunos/{aluno}/mensalidade', [AlunoController::class, 'storeMensalidade'])->name('alunos.mensalidade.store')->middleware('auth');
 Route::get('/convites', [ConviteAlunoController::class, 'index'])->name('convites.index')->middleware('auth');

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
 use App\Models\Scopes\FilterByFilialScope;
 
@@ -70,6 +71,103 @@ class Aluno extends Model
     public function mensalidades()
     {
         return $this->hasMany(MensalidadePagamento::class)->orderByDesc('referencia_mes')->orderByDesc('id');
+    }
+
+    public static function findByAccessCpf(string $cpf): ?self
+    {
+        $digits = preg_replace('/\D+/', '', $cpf);
+
+        if (empty($digits)) {
+            return null;
+        }
+
+        return static::query()
+            ->where(function ($query) use ($digits) {
+                $query->whereRaw("REPLACE(REPLACE(REPLACE(REPLACE(cpf, '.', ''), '-', ''), '/', ''), ' ', '') = ?", [$digits])
+                    ->orWhereRaw("REPLACE(REPLACE(REPLACE(REPLACE(responsavel_cpf, '.', ''), '-', ''), '/', ''), ' ', '') = ?", [$digits]);
+            })
+            ->orderByDesc('id')
+            ->first();
+    }
+
+    public function mensalidadeResumo(?Carbon $today = null): array
+    {
+        $today = ($today?->copy() ?? Carbon::today())->startOfDay();
+        $day = (int) ($this->dia_mensalidade ?? 0);
+
+        if ($day < 1 || $day > 31) {
+            return [
+                'label' => 'Sem vencimento',
+                'class' => 'neutral',
+                'next_due' => null,
+                'days_left' => null,
+                'alert' => false,
+            ];
+        }
+
+        $referenceMonth = $today->copy()->startOfMonth();
+        $hasCurrentMonthPayment = $this->mensalidades()
+            ->whereDate('referencia_mes', $referenceMonth->toDateString())
+            ->whereNotNull('pago_em')
+            ->exists();
+
+        $dueDay = min($day, $today->daysInMonth);
+        $nextDue = Carbon::create($today->year, $today->month, $dueDay)->startOfDay();
+
+        if ($hasCurrentMonthPayment) {
+            $nextMonth = $today->copy()->addMonthNoOverflow()->startOfMonth();
+            $nextMonthDue = Carbon::create($nextMonth->year, $nextMonth->month, min($day, $nextMonth->daysInMonth))->startOfDay();
+
+            return [
+                'label' => 'Pago',
+                'class' => 'ok',
+                'next_due' => $nextMonthDue,
+                'days_left' => $today->diffInDays($nextMonthDue, false),
+                'alert' => false,
+            ];
+        }
+
+        if ($today->lt($nextDue)) {
+            $daysLeft = $today->diffInDays($nextDue, false);
+
+            if ($daysLeft <= 7) {
+                return [
+                    'label' => 'Vence em ' . $daysLeft . ' dia' . ($daysLeft === 1 ? '' : 's'),
+                    'class' => 'warning',
+                    'next_due' => $nextDue,
+                    'days_left' => $daysLeft,
+                    'alert' => true,
+                ];
+            }
+
+            return [
+                'label' => 'Em dia',
+                'class' => 'ok',
+                'next_due' => $nextDue,
+                'days_left' => $daysLeft,
+                'alert' => false,
+            ];
+        }
+
+        if ($today->equalTo($nextDue)) {
+            return [
+                'label' => 'Vence hoje',
+                'class' => 'warning',
+                'next_due' => $nextDue,
+                'days_left' => 0,
+                'alert' => true,
+            ];
+        }
+
+        $daysOverdue = $nextDue->diffInDays($today, false);
+
+        return [
+            'label' => 'Vencida há ' . $daysOverdue . ' dia' . ($daysOverdue === 1 ? '' : 's'),
+            'class' => 'late',
+            'next_due' => $nextDue,
+            'days_left' => -$daysOverdue,
+            'alert' => true,
+        ];
     }
 }
 

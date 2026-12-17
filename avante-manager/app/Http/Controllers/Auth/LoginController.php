@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Str;
 
 class LoginController extends Controller
 {
@@ -22,14 +21,28 @@ class LoginController extends Controller
             'password' => 'required',
         ]);
 
-        $login = $data['login'];
-        if (Str::contains($login, '@')) {
-            $credentials = ['email' => $login, 'password' => $data['password']];
-        } else {
-            $credentials = ['cpf' => $login, 'password' => $data['password']];
+        $login = trim($data['login']);
+        $cpf = preg_replace('/\D+/', '', $login);
+
+        $credentialsList = [];
+
+        if (filter_var($login, FILTER_VALIDATE_EMAIL)) {
+            $credentialsList[] = ['email' => $login, 'password' => $data['password']];
         }
 
-        if (Auth::attempt($credentials)) {
+        if (!empty($cpf)) {
+            $credentialsList[] = ['cpf' => $cpf, 'password' => $data['password']];
+        }
+
+        if ($login !== $cpf && !empty($login)) {
+            $credentialsList[] = ['cpf' => $login, 'password' => $data['password']];
+        }
+
+        foreach ($credentialsList as $credentials) {
+            if (!Auth::attempt($credentials)) {
+                continue;
+            }
+
             $request->session()->regenerate();
             
             // Log successful login
