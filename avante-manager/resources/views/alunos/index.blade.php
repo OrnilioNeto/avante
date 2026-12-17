@@ -26,6 +26,10 @@
         </div>
     </section>
 
+    @if(session('success'))
+        <div class="alert" style="background:#f0fdf4;border-color:#86efac;color:#166534">{{ session('success') }}</div>
+    @endif
+
     <div class="card">
         <div class="card-body">
             <div class="table-responsive">
@@ -39,11 +43,15 @@
         <th>Dia Mens.</th>
         <th>Horário</th>
         <th>Filial</th>
+        <th>Status</th>
         <th>Ações</th>
     </tr>
     </thead>
     <tbody>
     @forelse($alunos as $a)
+        @php
+            $statusClass = $a->status === 'ativo' ? 'ok' : ($a->status === 'pausado' ? 'warning' : 'late');
+        @endphp
         <tr>
             <td>{{ $a->nome }}</td>
             <td>{{ $a->telefone }}</td>
@@ -52,15 +60,24 @@
             <td>{{ $a->dia_mensalidade }}</td>
             <td>{{ $a->horarioTreino?->descricao }}</td>
             <td>{{ $a->filial?->nome }}</td>
+            <td><span class="data-chip {{ $statusClass }}">{{ ucfirst($a->status) }}</span></td>
             <td>
                 <a href="{{ route('alunos.edit', $a) }}">Editar</a>
                 |
                 <a href="{{ route('alunos.show', $a) }}">Detalhes</a>
+                |
+                <form method="POST" action="{{ route('alunos.status.toggle', $a) }}" style="display:inline;margin:0" onsubmit="return confirm('{{ $a->status === 'ativo' ? 'Desativar este aluno?' : 'Reativar este aluno?' }}')">
+                    @csrf
+                    @method('PATCH')
+                    <button type="submit" class="{{ $a->status === 'ativo' ? 'btn-danger-soft' : 'btn-primary' }}" style="padding:5px 10px;font-size:12px;border-radius:10px">
+                        {{ $a->status === 'ativo' ? 'Desativar' : 'Reativar' }}
+                    </button>
+                </form>
             </td>
         </tr>
     @empty
         <tr>
-            <td colspan="7">Nenhum aluno cadastrado.</td>
+            <td colspan="9">Nenhum aluno cadastrado.</td>
         </tr>
     @endforelse
     </tbody>

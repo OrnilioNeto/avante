@@ -185,6 +185,25 @@ class AlunoController extends Controller
         return redirect()->route('alunos.index');
     }
 
+    public function toggleStatus(Aluno $aluno): \Illuminate\Http\RedirectResponse
+    {
+        $user = Auth::user();
+
+        if (!$user || (!$user->isAdmin() && !$user->isProfessor())) {
+            abort(403);
+        }
+
+        $novoStatus = $aluno->status === 'ativo' ? 'inativo' : 'ativo';
+        $aluno->update(['status' => $novoStatus]);
+
+        return back()->with(
+            'success',
+            $novoStatus === 'ativo'
+                ? 'Aluno reativado com sucesso.'
+                : 'Aluno desativado com sucesso.'
+        );
+    }
+
     public function destroy(Aluno $aluno)
     {
         $aluno->delete();

@@ -112,6 +112,39 @@ class ParametroAcademiaController extends Controller
         return redirect()->route('parametros.index');
     }
 
+    public function destroyModalidade(Modalidade $modalidade): RedirectResponse
+    {
+        if (!Auth::user()?->isAdmin()) {
+            abort(403);
+        }
+
+        $modalidade->delete();
+
+        return redirect()->route('parametros.index')->with('success', 'Modalidade excluída com sucesso.');
+    }
+
+    public function destroyHorario(HorarioTreino $horario): RedirectResponse
+    {
+        if (!Auth::user()?->isAdmin()) {
+            abort(403);
+        }
+
+        $horario->delete();
+
+        return redirect()->route('parametros.index')->with('success', 'Horário de treino excluído com sucesso.');
+    }
+
+    public function destroyGraduacaoParametro(GraduacaoParametro $parametro): RedirectResponse
+    {
+        if (!Auth::user()?->isAdmin()) {
+            abort(403);
+        }
+
+        $parametro->delete();
+
+        return redirect()->route('parametros.index')->with('success', 'Parâmetro de graduação excluído com sucesso.');
+    }
+
     public function destroyAcademiaParametro(AcademiaParametro $parametro): RedirectResponse
     {
         if (!Auth::user()?->isAdmin()) {
@@ -120,6 +153,6 @@ class ParametroAcademiaController extends Controller
 
         $parametro->delete();
 
-        return redirect()->route('parametros.index');
+        return redirect()->route('parametros.index')->with('success', 'Parâmetro personalizado excluído com sucesso.');
     }
 }

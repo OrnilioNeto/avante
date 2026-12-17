@@ -19,6 +19,9 @@
     .hint strong{display:block;margin-bottom:4px}
     .chip-row{display:flex;flex-wrap:wrap;gap:10px}
     .chip{display:inline-flex;align-items:center;gap:8px;padding:9px 12px;border-radius:999px;background:#f3f7ff;border:1px solid #dce5f6;color:#2a3950;font-size:13px;font-weight:600}
+    .chip-remove{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;padding:0;border-radius:50%;background:#fdecee;color:#b33945;border:1px solid #f1c7cc;font-size:15px;font-weight:800;line-height:1;box-shadow:none;cursor:pointer}
+    .chip-remove:hover{background:#fbd5da;transform:none;box-shadow:none}
+    .soft-table .btn-danger-soft{padding:6px 12px;font-size:12px;border-radius:10px}
     .form-stack{display:grid;gap:14px}
     .form-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px}
     .field-3{grid-column:span 3}
@@ -57,6 +60,20 @@
         <p>Organize modalidades, horários, regras de graduação e blocos personalizados em uma tela mais limpa. O objetivo aqui é deixar cada tipo de parâmetro visível de forma direta, sem misturar funções diferentes no mesmo bloco.</p>
     </section>
 
+    @if(session('success'))
+        <div class="alert" style="background:#f0fdf4;border-color:#86efac;color:#166534">{{ session('success') }}</div>
+    @endif
+    @if($errors->any())
+        <div class="alert" style="background:#fff0f1;border-color:#f1c7cc;color:#8e2733">
+            <strong>Corrija os erros:</strong>
+            <ul style="margin:6px 0 0 18px">
+                @foreach($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
+
     <section class="params-grid">
         <div class="panel span-6">
             <div class="panel__head">
@@ -83,7 +100,14 @@
 
                 <div class="chip-row">
                     @forelse($modalidades as $modalidade)
-                        <span class="chip">{{ $modalidade->nome }}</span>
+                        <span class="chip">
+                            {{ $modalidade->nome }}
+                            <form method="POST" action="{{ route('parametros.modalidades.destroy', $modalidade) }}" style="display:inline;margin:0" onsubmit="return confirm('Excluir esta modalidade?')">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="chip-remove" title="Excluir modalidade" aria-label="Excluir modalidade {{ $modalidade->nome }}">&times;</button>
+                            </form>
+                        </span>
                     @empty
                         <span class="text-muted">Nenhuma modalidade cadastrada</span>
                     @endforelse
@@ -116,7 +140,14 @@
 
                 <div class="chip-row">
                     @forelse($horarios as $horario)
-                        <span class="chip">{{ $horario->descricao }}</span>
+                        <span class="chip">
+                            {{ $horario->descricao }}
+                            <form method="POST" action="{{ route('parametros.horarios.destroy', $horario) }}" style="display:inline;margin:0" onsubmit="return confirm('Excluir este horário?')">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="chip-remove" title="Excluir horário" aria-label="Excluir horário {{ $horario->descricao }}">&times;</button>
+                            </form>
+                        </span>
                     @empty
                         <span class="text-muted">Nenhum horário cadastrado</span>
                     @endforelse
@@ -163,6 +194,7 @@
                             <th>Faixa</th>
                             <th>Grau</th>
                             <th>Meses</th>
+                            <th>Ações</th>
                         </tr>
                         </thead>
                         <tbody>
@@ -171,10 +203,17 @@
                                 <td>{{ $p->faixa }}</td>
                                 <td>{{ $p->grau }}</td>
                                 <td>{{ $p->meses_para_proxima_graduacao }}</td>
+                                <td>
+                                    <form method="POST" action="{{ route('parametros.graduacao.destroy', $p) }}" onsubmit="return confirm('Excluir este parâmetro de graduação?')">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="btn-danger-soft">Excluir</button>
+                                    </form>
+                                </td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="3">Nenhum parâmetro de graduação cadastrado.</td>
+                                <td colspan="4">Nenhum parâmetro de graduação cadastrado.</td>
                             </tr>
                         @endforelse
                         </tbody>

@@ -200,6 +200,13 @@
             @if(!$alunoViewOnly && (auth()->user()?->isAdmin() || auth()->user()?->isProfessor()))
                 <div style="display: flex; gap: 12px; flex-direction: column;">
                     <a href="{{ route('alunos.edit', $aluno) }}" class="btn btn-primary" style="white-space: nowrap;">Editar aluno</a>
+                    <form method="POST" action="{{ route('alunos.status.toggle', $aluno) }}" onsubmit="return confirm('{{ $aluno->status === 'ativo' ? 'Desativar este aluno?' : 'Reativar este aluno?' }}')">
+                        @csrf
+                        @method('PATCH')
+                        <button type="submit" class="{{ $aluno->status === 'ativo' ? 'btn-danger-soft' : 'btn-primary' }}" style="white-space: nowrap; width: 100%;">
+                            {{ $aluno->status === 'ativo' ? 'Desativar aluno' : 'Reativar aluno' }}
+                        </button>
+                    </form>
                     <a href="{{ route('alunos.index') }}" class="btn btn-outline-secondary" style="white-space: nowrap;">Voltar</a>
                 </div>
             @endif

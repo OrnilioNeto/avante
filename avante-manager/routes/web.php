@@ -21,6 +21,7 @@ Route::post('logout', [LoginController::class, 'logout'])->name('logout');
 Route::resource('filials', FilialController::class);
 Route::resource('professors', ProfessorController::class);
 Route::resource('alunos', AlunoController::class)->middleware('auth');
+Route::patch('/alunos/{aluno}/status', [AlunoController::class, 'toggleStatus'])->name('alunos.status.toggle')->middleware('auth');
 Route::post('/alunos/{aluno}/graduacao', [AlunoController::class, 'storeGraduacao'])->name('alunos.graduacao.store')->middleware('auth');
 Route::post('/alunos/{aluno}/mensalidade', [AlunoController::class, 'storeMensalidade'])->name('alunos.mensalidade.store')->middleware('auth');
 Route::get('/convites', [ConviteAlunoController::class, 'index'])->name('convites.index')->middleware('auth');
@@ -32,8 +33,11 @@ Route::get('/convite/{token}', [ConviteAlunoController::class, 'showPublic'])->n
 Route::post('/convite/{token}', [ConviteAlunoController::class, 'registerPublic'])->name('convites.public.store')->middleware('throttle:30,1'); // 30 registrations per minute
 Route::get('/parametros-academia', [ParametroAcademiaController::class, 'index'])->name('parametros.index')->middleware('auth');
 Route::post('/parametros-academia/modalidades', [ParametroAcademiaController::class, 'storeModalidade'])->name('parametros.modalidades.store')->middleware('auth');
+Route::delete('/parametros-academia/modalidades/{modalidade}', [ParametroAcademiaController::class, 'destroyModalidade'])->name('parametros.modalidades.destroy')->middleware('auth');
 Route::post('/parametros-academia/horarios', [ParametroAcademiaController::class, 'storeHorario'])->name('parametros.horarios.store')->middleware('auth');
+Route::delete('/parametros-academia/horarios/{horario}', [ParametroAcademiaController::class, 'destroyHorario'])->name('parametros.horarios.destroy')->middleware('auth');
 Route::post('/parametros-academia/graduacao', [ParametroAcademiaController::class, 'storeGraduacaoParametro'])->name('parametros.graduacao.store')->middleware('auth');
+Route::delete('/parametros-academia/graduacao/{parametro}', [ParametroAcademiaController::class, 'destroyGraduacaoParametro'])->name('parametros.graduacao.destroy')->middleware('auth');
 Route::post('/parametros-academia/generico', [ParametroAcademiaController::class, 'storeAcademiaParametro'])->name('parametros.generico.store')->middleware('auth');
 Route::delete('/parametros-academia/generico/{parametro}', [ParametroAcademiaController::class, 'destroyAcademiaParametro'])->name('parametros.generico.destroy')->middleware('auth');
 
