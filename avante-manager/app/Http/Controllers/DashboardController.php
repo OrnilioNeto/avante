@@ -24,7 +24,7 @@ class DashboardController extends Controller
         $today = Carbon::today();
 
         if ($user->isAluno()) {
-            $aluno = Aluno::findByAccessCpf((string) $user->cpf);
+            $aluno = $user->alunoVinculado();
 
             if (!$aluno) {
                 abort(404, 'Não foi possível localizar os dados do aluno para este acesso.');

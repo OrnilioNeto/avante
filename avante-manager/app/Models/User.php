@@ -62,6 +62,44 @@ class User extends Authenticatable
             return $this->role === 'aluno';
         }
 
+        public function alunoVinculado(): ?Aluno
+        {
+            if (!$this->isAluno()) {
+                return null;
+            }
+
+            $cpf = preg_replace('/\D+/', '', (string) $this->cpf);
+
+            if ($cpf !== '') {
+                $aluno = Aluno::whereRaw("REPLACE(REPLACE(REPLACE(REPLACE(cpf, '.', ''), '-', ''), '/', ''), ' ', '') = ?", [$cpf])
+                    ->orderByDesc('id')
+                    ->first();
+                if ($aluno) {
+                    return $aluno;
+                }
+            }
+
+            if (!empty($this->email)) {
+                $aluno = Aluno::whereRaw('LOWER(email) = ?', [mb_strtolower($this->email)])
+                    ->orderByDesc('id')
+                    ->first();
+                if ($aluno) {
+                    return $aluno;
+                }
+            }
+
+            if ($cpf !== '') {
+                $aluno = Aluno::whereRaw("REPLACE(REPLACE(REPLACE(REPLACE(responsavel_cpf, '.', ''), '-', ''), '/', ''), ' ', '') = ?", [$cpf])
+                    ->orderByDesc('id')
+                    ->first();
+                if ($aluno) {
+                    return $aluno;
+                }
+            }
+
+            return null;
+        }
+
         public function unidadeNomes(): string
         {
             if ($this->isProfessor()) {
@@ -76,8 +114,7 @@ class User extends Authenticatable
                 if ($this->filial) {
                     return $this->filial->nome;
                 }
-                $aluno = Aluno::findByAccessCpf((string) $this->cpf);
-                return $aluno?->filial?->nome ?? '';
+                return $this->alunoVinculado()?->filial?->nome ?? '';
             }
 
             return $this->filial?->nome ?? '';

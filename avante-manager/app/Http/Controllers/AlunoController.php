@@ -30,11 +30,8 @@ class AlunoController extends Controller
     public function show(Aluno $aluno)
     {
         $user = Auth::user();
-        if ($user?->isAluno()) {
-            $alunoUser = $this->findAlunoUser($aluno);
-            if (!$alunoUser || (int) $alunoUser->id !== (int) $user->id) {
-                abort(403);
-            }
+        if ($user?->isAluno() && !$this->userPodeAcessarAluno($user, $aluno)) {
+            abort(403);
         }
 
         $aluno->load(['filial', 'horarioTreino', 'graduacoes.usuario', 'mensalidades.usuario']);
@@ -122,28 +119,52 @@ class AlunoController extends Controller
         return back()->with('success', 'Senha do aluno alterada com sucesso.');
     }
 
+    private function userPodeAcessarAluno(User $user, Aluno $aluno): bool
+    {
+        if (!$user->isAluno()) {
+            return true;
+        }
+
+        if (!empty($user->email) && !empty($aluno->email) && mb_strtolower($user->email) === mb_strtolower($aluno->email)) {
+            return true;
+        }
+
+        $cpfUsuario = preg_replace('/\D+/', '', (string) $user->cpf);
+        if ($cpfUsuario === '') {
+            return false;
+        }
+
+        foreach ([$aluno->cpf, $aluno->responsavel_cpf] as $cpf) {
+            $cpfAluno = preg_replace('/\D+/', '', (string) $cpf);
+            if ($cpfAluno !== '' && $cpfAluno === $cpfUsuario) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     private function findAlunoUser(Aluno $aluno): ?User
     {
-        $cpfs = array_values(array_filter([
-            $aluno->cpf ? preg_replace('/\D+/', '', $aluno->cpf) : null,
-            $aluno->responsavel_cpf ? preg_replace('/\D+/', '', $aluno->responsavel_cpf) : null,
-        ]));
+        $cpfAluno = $aluno->cpf ? preg_replace('/\D+/', '', $aluno->cpf) : null;
 
-        if (!empty($cpfs)) {
-            $query = User::where('role', 'aluno')->where(function ($q) use ($cpfs) {
-                foreach ($cpfs as $cpf) {
-                    $q->orWhereRaw("REPLACE(REPLACE(REPLACE(REPLACE(cpf, '.', ''), '-', ''), '/', ''), ' ', '') = ?", [$cpf]);
-                }
-            });
-
-            $found = $query->first();
-            if ($found) {
-                return $found;
+        if (!empty($cpfAluno)) {
+            $user = User::where('role', 'aluno')->whereRaw("REPLACE(REPLACE(REPLACE(REPLACE(cpf, '.', ''), '-', ''), '/', ''), ' ', '') = ?", [$cpfAluno])->first();
+            if ($user) {
+                return $user;
             }
         }
 
         if (!empty($aluno->email)) {
-            return User::where('role', 'aluno')->where('email', $aluno->email)->first();
+            $user = User::where('role', 'aluno')->where('email', $aluno->email)->first();
+            if ($user) {
+                return $user;
+            }
+        }
+
+        $cpfResponsavel = $aluno->responsavel_cpf ? preg_replace('/\D+/', '', $aluno->responsavel_cpf) : null;
+        if (!empty($cpfResponsavel)) {
+            return User::where('role', 'aluno')->whereRaw("REPLACE(REPLACE(REPLACE(REPLACE(cpf, '.', ''), '-', ''), '/', ''), ' ', '') = ?", [$cpfResponsavel])->first();
         }
 
         return null;
