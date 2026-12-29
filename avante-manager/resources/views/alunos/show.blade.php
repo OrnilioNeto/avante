@@ -252,6 +252,74 @@
         background: var(--belt-color);
         box-shadow: 0 2px 10px rgba(0,0,0,.14), inset 0 0 0 1px rgba(255,255,255,.10);
     }
+    .belt__special-stripes {
+        position: absolute;
+        left: 16px;
+        top: 11px;
+        bottom: 11px;
+        z-index: 2;
+        display: flex;
+        align-items: stretch;
+        gap: 4px;
+        max-width: 86px;
+        overflow: hidden;
+    }
+    .belt__special-stripe {
+        display: block;
+        flex: 0 1 10px;
+        min-width: 5px;
+        border-radius: 3px;
+        box-shadow: 0 0 0 2px rgba(255,255,255,.82), 0 2px 5px rgba(0,0,0,.25);
+    }
+    .belt.has-special-stripes .belt__name {
+        left: calc((100% - var(--belt-tip-width)) / 2 + 40px);
+        max-width: calc(100% - var(--belt-tip-width) - 116px);
+    }
+    .belt-special-legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 7px 12px;
+        margin-top: 11px;
+        padding-top: 11px;
+        border-top: 1px solid rgba(255,255,255,.12);
+    }
+    .belt-special-legend__item {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 11.5px;
+        font-weight: 600;
+        color: rgba(255,255,255,.55);
+    }
+    .belt-special-legend__item.is-earned {
+        color: #fff;
+        font-weight: 700;
+    }
+    .belt-special-legend__dot {
+        width: 11px;
+        height: 11px;
+        border-radius: 50%;
+        border: 2px solid rgba(255,255,255,.35);
+        box-shadow: 0 0 0 1px rgba(0,0,0,.15);
+        opacity: .45;
+        flex-shrink: 0;
+    }
+    .belt-special-legend__item.is-earned .belt-special-legend__dot {
+        opacity: 1;
+        border-color: rgba(255,255,255,.85);
+    }
+    .special-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 14px;
+    }
+    .special-item {
+        border: 1px solid #dde5dc;
+        border-left: 5px solid var(--cor, #dde5dc);
+        border-radius: 16px;
+        padding: 14px 16px;
+        background: linear-gradient(180deg, #ffffff 0%, #f8faf7 100%);
+    }
     .belt__tip {
         position: absolute;
         top: 0;
@@ -394,6 +462,20 @@
         .belt__name.has-center-stripe {
             padding: 5px 13px;
         }
+        .belt__special-stripes {
+            left: 12px;
+            top: 8px;
+            bottom: 8px;
+            gap: 3px;
+            max-width: 62px;
+        }
+        .belt__special-stripe {
+            flex-basis: 8px;
+        }
+        .belt.has-special-stripes .belt__name {
+            left: calc((100% - var(--belt-tip-width)) / 2 + 28px);
+            max-width: calc(100% - var(--belt-tip-width) - 82px);
+        }
         .belt__center-stripe {
             height: 9px;
         }
@@ -447,7 +529,14 @@
                     <span class="belt-showcase__grau">{{ $grauAtual }}º grau</span>
                 </div>
                 <div class="belt-stage">
-                    <div class="belt" style="--belt-color: {{ $belt['cor'] }}; --belt-tip: {{ $belt['ponta'] }}; --belt-text: {{ $belt['texto'] }}; --belt-text-shadow: {{ $belt['texto_sombra'] }};">
+                    <div class="belt {{ $listrasEspeciais->isNotEmpty() ? 'has-special-stripes' : '' }}" style="--belt-color: {{ $belt['cor'] }}; --belt-tip: {{ $belt['ponta'] }}; --belt-text: {{ $belt['texto'] }}; --belt-text-shadow: {{ $belt['texto_sombra'] }};">
+                        @if($listrasEspeciais->isNotEmpty())
+                            <span class="belt__special-stripes">
+                                @foreach($listrasEspeciais as $corEspecial)
+                                    <span class="belt__special-stripe" style="background: {{ $corEspecial }};"></span>
+                                @endforeach
+                            </span>
+                        @endif
                         @if(!empty($belt['listra_central']))
                             <span class="belt__center-stripe" style="background: {{ $belt['listra_central'] }};"></span>
                         @endif
@@ -465,6 +554,24 @@
                     <span class="belt-showcase__name">Faixa {{ $belt['nome'] }}</span>
                     <span class="belt-showcase__last">Última graduação: {{ optional($aluno->data_ultima_graduacao)->format('d/m/Y') ?: 'sem registro' }}</span>
                 </div>
+                @if($elegivelGraduacaoEspecial)
+                    @php
+                        $criteriosLegenda = $criteriosEspeciais->where('ativo', true);
+                    @endphp
+                    @if($criteriosLegenda->count() > 0)
+                        <div class="belt-special-legend">
+                            @foreach($criteriosLegenda as $criterioEspecial)
+                                @php
+                                    $ganhoLegenda = $grausEspeciaisPorCriterio->get($criterioEspecial->id);
+                                @endphp
+                                <span class="belt-special-legend__item {{ $ganhoLegenda ? 'is-earned' : '' }}" title="{{ $criterioEspecial->nome }}{{ $ganhoLegenda ? ' — concedido em ' . optional($ganhoLegenda->concedido_em)->format('d/m/Y') : ' — pendente' }}">
+                                    <span class="belt-special-legend__dot" style="background: {{ $criterioEspecial->cor }};"></span>
+                                    {{ $criterioEspecial->nome }}
+                                </span>
+                            @endforeach
+                        </div>
+                    @endif
+                @endif
             </div>
 
             <div class="aluno-hero-info">
@@ -621,7 +728,9 @@
             @if($professoresUnidade->count() > 0)
                 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px">
                     @foreach($professoresUnidade as $professor)
-                        @php($fotoProfessor = $professor->profile_photo ? asset('storage/' . $professor->profile_photo) : null)
+                        @php
+                            $fotoProfessor = $professor->profile_photo ? asset('storage/' . $professor->profile_photo) : null;
+                        @endphp
                         <div style="border:1px solid #dde5dc;border-radius:16px;padding:16px;background:linear-gradient(180deg,#ffffff 0%,#f8faf7 100%);display:flex;gap:14px;align-items:flex-start">
                             @if($fotoProfessor)
                                 <img src="{{ $fotoProfessor }}" alt="Foto de {{ $professor->name }}" style="width:52px;height:52px;border-radius:50%;object-fit:cover;border:2px solid #dde5dc;flex-shrink:0">
@@ -641,6 +750,128 @@
                 </div>
             @else
                 <p class="text-muted" style="margin:0">Nenhum professor vinculado a esta unidade no momento.</p>
+            @endif
+        </div>
+    </div>
+    @endif
+
+    @if($elegivelGraduacaoEspecial)
+    @php
+        $criteriosAtivosComportamento = $criteriosEspeciais->where('ativo', true);
+        $criteriosAtivosIds = $criteriosAtivosComportamento->pluck('id')->all();
+        $outrosRegistrosComportamento = $grausEspeciais->filter(function ($registro) use ($criteriosAtivosIds) {
+            return $registro->criterio_id === null || !in_array($registro->criterio_id, $criteriosAtivosIds);
+        });
+    @endphp
+    <div class="card mb-4" id="graus-comportamento">
+        <div class="card-header" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+            <span>Graus de Comportamento</span>
+            <span class="badge badge-neutral">Kids / Juvenil</span>
+        </div>
+        <div class="card-body">
+            <p style="color:#5c6b61;font-size:13px;margin-bottom:16px">
+                Reconhecimento por comportamento, disciplina, escola/presença e bons hábitos. As cores conquistadas aparecem na ponta esquerda da faixa.
+            </p>
+
+            @if($criteriosAtivosComportamento->count() > 0)
+                <div class="special-grid" style="margin-bottom:18px">
+                    @foreach($criteriosAtivosComportamento as $criterioComportamento)
+                        @php
+                            $registroComportamento = $grausEspeciaisPorCriterio->get($criterioComportamento->id);
+                        @endphp
+                        <div class="special-item" style="--cor: {{ $criterioComportamento->cor }};">
+                            <div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start">
+                                <div style="display:flex;align-items:center;gap:10px;min-width:0">
+                                    <span style="width:22px;height:22px;border-radius:50%;background:{{ $criterioComportamento->cor }};border:2px solid #fff;box-shadow:0 0 0 1px #d7e1d6;flex-shrink:0"></span>
+                                    <strong style="color:#1a221c">{{ $criterioComportamento->nome }}</strong>
+                                </div>
+                                <span class="badge {{ $registroComportamento ? 'badge-success' : 'badge-neutral' }}">{{ $registroComportamento ? 'Concedido' : 'Pendente' }}</span>
+                            </div>
+                            @if($registroComportamento)
+                                <div style="font-size:12.5px;color:#5c6b61;margin-top:8px">
+                                    📅 {{ optional($registroComportamento->concedido_em)->format('d/m/Y') }}
+                                    @if($registroComportamento->usuario)
+                                        <br>👤 {{ $registroComportamento->usuario->name }}
+                                    @endif
+                                </div>
+                                @if($registroComportamento->observacao)
+                                    <div style="font-size:12.5px;color:#32415b;margin-top:6px">{{ $registroComportamento->observacao }}</div>
+                                @endif
+                                @if(auth()->user()?->isAdmin())
+                                    <form method="POST" action="{{ route('alunos.graus-especiais.destroy', [$aluno, $registroComportamento]) }}" style="margin-top:10px" onsubmit="return confirm('Remover este grau de comportamento?')">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="btn btn-danger-soft btn-sm">Remover</button>
+                                    </form>
+                                @endif
+                            @endif
+                        </div>
+                    @endforeach
+                </div>
+            @else
+                <p class="text-muted" style="margin-bottom:16px">Nenhum critério de grau de comportamento ativo cadastrado em Parâmetros.</p>
+            @endif
+
+            @if($outrosRegistrosComportamento->count() > 0)
+                <div style="margin-bottom:16px">
+                    <strong style="display:block;font-size:13px;color:#32415b;margin-bottom:8px">Outros graus concedidos</strong>
+                    <div class="special-grid">
+                        @foreach($outrosRegistrosComportamento as $registroComportamento)
+                            <div class="special-item" style="--cor: {{ $registroComportamento->cor }};">
+                                <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px">
+                                    <span style="width:22px;height:22px;border-radius:50%;background:{{ $registroComportamento->cor }};border:2px solid #fff;box-shadow:0 0 0 1px #d7e1d6;flex-shrink:0"></span>
+                                    <strong style="color:#1a221c">{{ $registroComportamento->nome_criterio }}</strong>
+                                </div>
+                                <div style="font-size:12.5px;color:#5c6b61">
+                                    📅 {{ optional($registroComportamento->concedido_em)->format('d/m/Y') }}
+                                    @if($registroComportamento->usuario)
+                                        <br>👤 {{ $registroComportamento->usuario->name }}
+                                    @endif
+                                </div>
+                                @if($registroComportamento->observacao)
+                                    <div style="font-size:12.5px;color:#32415b;margin-top:6px">{{ $registroComportamento->observacao }}</div>
+                                @endif
+                                @if(auth()->user()?->isAdmin())
+                                    <form method="POST" action="{{ route('alunos.graus-especiais.destroy', [$aluno, $registroComportamento]) }}" style="margin-top:10px" onsubmit="return confirm('Remover este grau de comportamento?')">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="btn btn-danger-soft btn-sm">Remover</button>
+                                    </form>
+                                @endif
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
+            @endif
+
+            @if(!$alunoViewOnly && (auth()->user()?->isAdmin() || auth()->user()?->isProfessor()))
+                @if($criteriosDisponiveis->count() > 0)
+                    <form method="POST" action="{{ route('alunos.graus-especiais.store', $aluno) }}" class="row g-3 align-items-end">
+                        @csrf
+                        <div class="col-md-4">
+                            <label class="form-label">Grau de comportamento</label>
+                            <select name="criterio_id" class="form-select" required>
+                                <option value="">Selecione...</option>
+                                @foreach($criteriosDisponiveis as $criterioDisponivel)
+                                    <option value="{{ $criterioDisponivel->id }}" @selected(old('criterio_id') == $criterioDisponivel->id)>{{ $criterioDisponivel->nome }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Data da conquista</label>
+                            <input type="date" name="concedido_em" class="form-control" value="{{ old('concedido_em', now()->format('Y-m-d')) }}" required>
+                        </div>
+                        <div class="col-md-3">
+                            <button type="submit" class="btn btn-primary" style="width:100%">Registrar grau</button>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Observação</label>
+                            <textarea name="observacao" class="form-control" rows="2" placeholder="Opcional: ex. comportamento, presença/notas na escola, bons hábitos...">{{ old('observacao') }}</textarea>
+                        </div>
+                    </form>
+                @else
+                    <p class="text-muted" style="margin:0">Todos os graus de comportamento ativos já foram concedidos a este aluno.</p>
+                @endif
             @endif
         </div>
     </div>

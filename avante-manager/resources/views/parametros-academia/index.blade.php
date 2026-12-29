@@ -24,11 +24,13 @@
     .soft-table .btn-danger-soft{padding:6px 12px;font-size:12px;border-radius:10px}
     .form-stack{display:grid;gap:14px}
     .form-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px}
+    .field-2{grid-column:span 2}
     .field-3{grid-column:span 3}
     .field-4{grid-column:span 4}
     .field-6{grid-column:span 6}
     .field-8{grid-column:span 8}
     .field-12{grid-column:1/-1}
+    .color-input{padding:3px !important;height:44px;cursor:pointer}
     .field-label{display:block;margin-bottom:8px;font-size:13px;font-weight:700;color:#32415b}
     .field-help{margin-top:6px;color:#6a778d;font-size:12px;line-height:1.45}
     .form-grid .btn{white-space:normal;line-height:1.2;text-align:center}
@@ -48,7 +50,7 @@
     .btn-danger-soft{background:#fff;border:1px solid #f1c7cc;color:#b33945;box-shadow:none}
     .btn-danger-soft:hover{background:#fff0f2;transform:translateY(-1px)}
     @media (max-width: 980px){
-        .span-6,.field-3,.field-4,.field-6,.field-8{grid-column:1/-1}
+        .span-6,.field-2,.field-3,.field-4,.field-6,.field-8{grid-column:1/-1}
     }
 </style>
 @endsection
@@ -225,6 +227,121 @@
             </div>
         </div>
 
+        <div class="panel span-12" id="graus-comportamento">
+            <div class="panel__head">
+                <h2>Graus de comportamento (Kids / Juvenil)</h2>
+                <span class="pill">Personalizável</span>
+            </div>
+            <div class="panel__body form-stack">
+                <div class="hint">
+                    <div>
+                        <strong>Como funciona</strong>
+                        Cadastre os critérios e escolha uma cor para cada grau. Na página do aluno, o professor registra os graus conquistados e as cores aparecem na ponta esquerda da faixa (lado oposto à ponteira preta). Excluir um critério não apaga o histórico já concedido aos alunos.
+                    </div>
+                </div>
+
+                <form method="POST" action="{{ route('parametros.graus-especiais.store') }}" class="form-grid">
+                    @csrf
+                    <div class="field-4">
+                        <label class="field-label">Nome do critério</label>
+                        <input type="text" name="nome" class="form-control" placeholder="Ex.: Comportamento e Disciplina" required maxlength="100">
+                    </div>
+                    <div class="field-2">
+                        <label class="field-label">Cor</label>
+                        <input type="color" name="cor" class="form-control color-input" value="#f1c232" required>
+                    </div>
+                    <div class="field-2">
+                        <label class="field-label">Ordem</label>
+                        <input type="number" name="ordem" class="form-control" min="0" max="999" value="{{ ($criteriosEspeciais->max('ordem') ?? 0) + 1 }}">
+                    </div>
+                    <div class="field-2">
+                        <label class="field-label">Status</label>
+                        <select name="ativo" class="form-select">
+                            <option value="1">Ativo</option>
+                            <option value="0">Inativo</option>
+                        </select>
+                    </div>
+                    <div class="field-2" style="display:flex;align-items:end;">
+                        <button type="submit" class="btn btn-primary" style="width:100%">Adicionar</button>
+                    </div>
+                </form>
+
+                <div class="table-responsive">
+                    <table class="soft-table">
+                        <thead>
+                        <tr>
+                            <th>Ordem</th>
+                            <th>Cor</th>
+                            <th>Critério</th>
+                            <th>Status</th>
+                            <th>Ações</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        @forelse($criteriosEspeciais as $criterioEspecial)
+                            <tr>
+                                <td>{{ $criterioEspecial->ordem }}</td>
+                                <td>
+                                    <span style="display:inline-block;width:22px;height:22px;border-radius:50%;background:{{ $criterioEspecial->cor }};border:2px solid #fff;box-shadow:0 0 0 1px #d7e1d6;vertical-align:middle"></span>
+                                    <span style="font-size:12px;color:#58657d;margin-left:6px">{{ $criterioEspecial->cor }}</span>
+                                </td>
+                                <td><strong>{{ $criterioEspecial->nome }}</strong></td>
+                                <td><span class="badge {{ $criterioEspecial->ativo ? 'badge-success' : 'badge-neutral' }}">{{ $criterioEspecial->ativo ? 'Ativo' : 'Inativo' }}</span></td>
+                                <td>
+                                    <div class="table-actions">
+                                        <button type="button" class="btn btn-secondary btn-sm" onclick="toggleGrauEspecialEdit({{ $criterioEspecial->id }})">Editar</button>
+                                        <form method="POST" action="{{ route('parametros.graus-especiais.destroy', $criterioEspecial) }}" onsubmit="return confirm('Excluir o critério {{ $criterioEspecial->nome }}? O histórico dos alunos será preservado.')">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="btn btn-danger-soft btn-sm">Excluir</button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr id="edit-grau-{{ $criterioEspecial->id }}" style="display:none">
+                                <td colspan="5" style="padding:14px">
+                                    <form method="POST" action="{{ route('parametros.graus-especiais.update', $criterioEspecial) }}" class="form-grid">
+                                        @csrf
+                                        @method('PUT')
+                                        <div class="field-4">
+                                            <label class="field-label">Nome do critério</label>
+                                            <input type="text" name="nome" class="form-control" value="{{ $criterioEspecial->nome }}" required maxlength="100">
+                                        </div>
+                                        <div class="field-2">
+                                            <label class="field-label">Cor</label>
+                                            <input type="color" name="cor" class="form-control color-input" value="{{ $criterioEspecial->cor }}" required>
+                                        </div>
+                                        <div class="field-2">
+                                            <label class="field-label">Ordem</label>
+                                            <input type="number" name="ordem" class="form-control" min="0" max="999" value="{{ $criterioEspecial->ordem }}">
+                                        </div>
+                                        <div class="field-2">
+                                            <label class="field-label">Status</label>
+                                            <select name="ativo" class="form-select">
+                                                <option value="1" @selected($criterioEspecial->ativo)>Ativo</option>
+                                                <option value="0" @selected(!$criterioEspecial->ativo)>Inativo</option>
+                                            </select>
+                                        </div>
+                                        <div class="field-2" style="display:flex;align-items:end;gap:8px;">
+                                            <button type="submit" class="btn btn-primary" style="width:100%">Salvar</button>
+                                        </div>
+                                        <div class="field-12" style="display:flex;justify-content:flex-end">
+                                            <button type="button" class="btn btn-secondary btn-sm" onclick="toggleGrauEspecialEdit({{ $criterioEspecial->id }})">Cancelar</button>
+                                        </div>
+                                    </form>
+                                </td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="5">Nenhum grau de comportamento cadastrado.</td>
+                            </tr>
+                        @endforelse
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
         <div class="panel span-12">
             <div class="panel__head">
                 <h2>Parâmetros personalizados</h2>
@@ -339,4 +456,11 @@
         </div>
     </section>
 </div>
+<script>
+function toggleGrauEspecialEdit(id) {
+    var row = document.getElementById('edit-grau-' + id);
+    if (!row) return;
+    row.style.display = (row.style.display === 'none' || !row.style.display) ? 'table-row' : 'none';
+}
+</script>
 @endsection

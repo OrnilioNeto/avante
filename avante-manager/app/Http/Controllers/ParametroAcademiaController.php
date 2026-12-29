@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\AcademiaParametro;
+use App\Models\GrauEspecialCriterio;
 use App\Models\Modalidade;
 use App\Models\HorarioTreino;
 use App\Models\GraduacaoParametro;
@@ -24,8 +25,9 @@ class ParametroAcademiaController extends Controller
         $horarios = HorarioTreino::orderBy('descricao')->get();
         $graduacaoParametros = GraduacaoParametro::orderBy('faixa')->orderBy('grau')->get();
         $academiaParametros = AcademiaParametro::orderBy('secao')->orderBy('ordem')->orderBy('titulo')->get();
+        $criteriosEspeciais = GrauEspecialCriterio::orderBy('ordem')->orderBy('nome')->get();
 
-        return view('parametros-academia.index', compact('modalidades', 'horarios', 'graduacaoParametros', 'academiaParametros'));
+        return view('parametros-academia.index', compact('modalidades', 'horarios', 'graduacaoParametros', 'academiaParametros', 'criteriosEspeciais'));
     }
 
     public function storeModalidade(Request $request): RedirectResponse
@@ -151,6 +153,76 @@ class ParametroAcademiaController extends Controller
         $parametro->delete();
 
         return redirect()->route('parametros.index')->with('success', 'Parâmetro de graduação excluído com sucesso.');
+    }
+
+    public function storeGrauEspecial(Request $request): RedirectResponse
+    {
+        if (!Auth::user()?->isAdmin()) {
+            abort(403);
+        }
+
+        $data = $request->validate([
+            'nome' => 'required|string|max:100|unique:grau_especial_criterios,nome',
+            'cor' => ['required', 'string', 'regex:/^#[0-9a-fA-F]{6}$/'],
+            'ordem' => 'nullable|integer|min:0|max:999',
+            'ativo' => 'nullable|boolean',
+        ], [
+            'nome.required' => 'Informe o nome do grau de comportamento.',
+            'nome.unique' => 'Já existe um grau de comportamento com este nome.',
+            'cor.required' => 'Selecione uma cor.',
+            'cor.regex' => 'Selecione uma cor válida.',
+            'ordem.integer' => 'A ordem deve ser um número inteiro.',
+        ]);
+
+        GrauEspecialCriterio::create([
+            'nome' => trim($data['nome']),
+            'cor' => strtolower($data['cor']),
+            'ordem' => $data['ordem'] ?? 0,
+            'ativo' => $request->boolean('ativo', true),
+        ]);
+
+        return redirect()->route('parametros.index')->with('success', 'Grau de comportamento cadastrado com sucesso.');
+    }
+
+    public function updateGrauEspecial(Request $request, GrauEspecialCriterio $criterio): RedirectResponse
+    {
+        if (!Auth::user()?->isAdmin()) {
+            abort(403);
+        }
+
+        $data = $request->validate([
+            'nome' => 'required|string|max:100|unique:grau_especial_criterios,nome,' . $criterio->id,
+            'cor' => ['required', 'string', 'regex:/^#[0-9a-fA-F]{6}$/'],
+            'ordem' => 'nullable|integer|min:0|max:999',
+            'ativo' => 'nullable|boolean',
+        ], [
+            'nome.required' => 'Informe o nome do grau de comportamento.',
+            'nome.unique' => 'Já existe um grau de comportamento com este nome.',
+            'cor.required' => 'Selecione uma cor.',
+            'cor.regex' => 'Selecione uma cor válida.',
+            'ordem.integer' => 'A ordem deve ser um número inteiro.',
+        ]);
+
+        $criterio->update([
+            'nome' => trim($data['nome']),
+            'cor' => strtolower($data['cor']),
+            'ordem' => $data['ordem'] ?? 0,
+            'ativo' => $request->boolean('ativo'),
+        ]);
+
+        return redirect()->route('parametros.index')->with('success', 'Grau de comportamento atualizado com sucesso.');
+    }
+
+    public function destroyGrauEspecial(GrauEspecialCriterio $criterio): RedirectResponse
+    {
+        if (!Auth::user()?->isAdmin()) {
+            abort(403);
+        }
+
+        $nome = $criterio->nome;
+        $criterio->delete();
+
+        return redirect()->route('parametros.index')->with('success', 'Grau de comportamento "' . $nome . '" excluído. O histórico já concedido aos alunos foi preservado.');
     }
 
     public function destroyAcademiaParametro(AcademiaParametro $parametro): RedirectResponse

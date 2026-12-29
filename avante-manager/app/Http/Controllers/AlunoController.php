@@ -34,7 +34,7 @@ class AlunoController extends Controller
             abort(403);
         }
 
-        $aluno->load(['filial', 'horarioTreino', 'graduacoes.usuario', 'mensalidades.usuario']);
+        $aluno->load(['filial', 'horarioTreino', 'graduacoes.usuario', 'mensalidades.usuario', 'grausEspeciais.criterio', 'grausEspeciais.usuario']);
 
         $monthsToNext = $this->monthsToNextGraduation($aluno->faixa, $aluno->grau);
         $baseDate = $aluno->data_ultima_graduacao ?? $aluno->data_inicio;
@@ -42,8 +42,35 @@ class AlunoController extends Controller
         $mensalidadeStatus = $aluno->mensalidadeResumo();
         $alunoUser = $this->findAlunoUser($aluno);
         $professoresUnidade = $this->professoresDaUnidade($aluno);
+        $criteriosEspeciais = \App\Models\GrauEspecialCriterio::orderBy('ordem')->orderBy('nome')->get();
+        $grausEspeciais = $aluno->grausEspeciais;
+        $grausEspeciaisPorCriterio = $grausEspeciais->keyBy('criterio_id');
+        $criteriosDisponiveis = $criteriosEspeciais->where('ativo', true)->filter(function ($criterio) use ($grausEspeciaisPorCriterio) {
+            return !$grausEspeciaisPorCriterio->has($criterio->id);
+        })->values();
+        $elegivelGraduacaoEspecial = $aluno->elegivelGraduacaoEspecial();
+        $listrasEspeciais = $grausEspeciais
+            ->sortBy(function ($grau) {
+                return sprintf('%05d-%05d', optional($grau->criterio)->ordem ?? 999, $grau->id);
+            })
+            ->pluck('cor')
+            ->take(8)
+            ->values();
 
-        return view('alunos.show', compact('aluno', 'proximaGraduacao', 'monthsToNext', 'mensalidadeStatus', 'alunoUser', 'professoresUnidade'));
+        return view('alunos.show', compact(
+            'aluno',
+            'proximaGraduacao',
+            'monthsToNext',
+            'mensalidadeStatus',
+            'alunoUser',
+            'professoresUnidade',
+            'criteriosEspeciais',
+            'grausEspeciais',
+            'grausEspeciaisPorCriterio',
+            'criteriosDisponiveis',
+            'elegivelGraduacaoEspecial',
+            'listrasEspeciais'
+        ));
     }
 
     private function professoresDaUnidade(Aluno $aluno)

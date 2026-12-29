@@ -11,6 +11,7 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ParametroAcademiaController;
 use App\Http\Controllers\ConviteAlunoController;
+use App\Http\Controllers\GraduacaoEspecialController;
 use App\Http\Controllers\RelatorioAlunosController;
 
 // Auth routes with rate limiting (prevent brute force attacks)
@@ -23,6 +24,8 @@ Route::resource('professors', ProfessorController::class);
 Route::resource('alunos', AlunoController::class)->middleware('auth');
 Route::patch('/alunos/{aluno}/status', [AlunoController::class, 'toggleStatus'])->name('alunos.status.toggle')->middleware('auth');
 Route::patch('/alunos/{aluno}/senha', [AlunoController::class, 'updatePassword'])->name('alunos.password.update')->middleware('auth');
+Route::post('/alunos/{aluno}/graus-especiais', [GraduacaoEspecialController::class, 'store'])->name('alunos.graus-especiais.store')->middleware('auth');
+Route::delete('/alunos/{aluno}/graus-especiais/{registro}', [GraduacaoEspecialController::class, 'destroy'])->name('alunos.graus-especiais.destroy')->middleware('auth');
 Route::post('/alunos/{aluno}/graduacao', [AlunoController::class, 'storeGraduacao'])->name('alunos.graduacao.store')->middleware('auth');
 Route::post('/alunos/{aluno}/mensalidade', [AlunoController::class, 'storeMensalidade'])->name('alunos.mensalidade.store')->middleware('auth');
 Route::get('/convites', [ConviteAlunoController::class, 'index'])->name('convites.index')->middleware('auth');
@@ -39,6 +42,9 @@ Route::post('/parametros-academia/horarios', [ParametroAcademiaController::class
 Route::delete('/parametros-academia/horarios/{horario}', [ParametroAcademiaController::class, 'destroyHorario'])->name('parametros.horarios.destroy')->middleware('auth');
 Route::post('/parametros-academia/graduacao', [ParametroAcademiaController::class, 'storeGraduacaoParametro'])->name('parametros.graduacao.store')->middleware('auth');
 Route::delete('/parametros-academia/graduacao/{parametro}', [ParametroAcademiaController::class, 'destroyGraduacaoParametro'])->name('parametros.graduacao.destroy')->middleware('auth');
+Route::post('/parametros-academia/graus-especiais', [ParametroAcademiaController::class, 'storeGrauEspecial'])->name('parametros.graus-especiais.store')->middleware('auth');
+Route::put('/parametros-academia/graus-especiais/{criterio}', [ParametroAcademiaController::class, 'updateGrauEspecial'])->name('parametros.graus-especiais.update')->middleware('auth');
+Route::delete('/parametros-academia/graus-especiais/{criterio}', [ParametroAcademiaController::class, 'destroyGrauEspecial'])->name('parametros.graus-especiais.destroy')->middleware('auth');
 Route::post('/parametros-academia/generico', [ParametroAcademiaController::class, 'storeAcademiaParametro'])->name('parametros.generico.store')->middleware('auth');
 Route::delete('/parametros-academia/generico/{parametro}', [ParametroAcademiaController::class, 'destroyAcademiaParametro'])->name('parametros.generico.destroy')->middleware('auth');
 

@@ -5,6 +5,7 @@ namespace App\Models;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
 use App\Models\Scopes\FilterByFilialScope;
+use App\Support\GraduacaoFaixas;
 
 class Aluno extends Model
 {
@@ -71,6 +72,27 @@ class Aluno extends Model
     public function mensalidades()
     {
         return $this->hasMany(MensalidadePagamento::class)->orderByDesc('referencia_mes')->orderByDesc('id');
+    }
+
+    public function grausEspeciais()
+    {
+        return $this->hasMany(AlunoGrauEspecial::class)->orderByDesc('concedido_em')->orderByDesc('id');
+    }
+
+    public function elegivelGraduacaoEspecial(): bool
+    {
+        $faixa = GraduacaoFaixas::normalizar($this->faixa);
+        $grupos = config('graduacoes.grupos', []);
+        $faixasInfantis = $grupos['Infantil (4 a 15 anos)'] ?? [];
+        if ($faixa && in_array($faixa, $faixasInfantis, true)) {
+            return true;
+        }
+
+        if ($this->data_nascimento) {
+            return $this->data_nascimento->age <= 17;
+        }
+
+        return false;
     }
 
     public static function findByAccessCpf(string $cpf): ?self
