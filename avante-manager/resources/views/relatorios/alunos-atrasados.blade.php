@@ -15,7 +15,7 @@
     .gerencial-item{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;padding:10px 12px;border:1px solid #e8eee8;border-radius:10px;font-size:13px}
     .gerencial-item strong{color:#1a221c}
     .gerencial-item small{color:#5c6b61}
-    .table-alunos{width:100%;border-collapse:collapse}
+    .table-alunos{width:100%;border-collapse:collapse;min-width:760px}
     .table-alunos thead{background:#f9fbf8;border-top:1px solid #dde5dc;border-bottom:1px solid #dde5dc}
     .table-alunos th{padding:12px 14px;text-align:left;font-size:12px;font-weight:800;text-transform:uppercase;color:#5c6b61;letter-spacing:.06em}
     .table-alunos td{padding:14px;border-bottom:1px solid #eef2f3;font-size:13px}
@@ -31,9 +31,13 @@
     .empty-state h3{font-size:18px;margin-bottom:8px}
     @media (max-width: 980px){
         .filtro-section{grid-template-columns:1fr}
-        .filtro-actions{grid-column:1/-1}
+        .filtro-actions{grid-column:1/-1;flex-wrap:wrap}
         .table-alunos{font-size:12px}
         .table-alunos th,.table-alunos td{padding:10px}
+    }
+    @media (max-width: 640px){
+        .filtro-actions .btn{flex:1 1 auto}
+        .links-rapidos{flex-wrap:wrap}
     }
 </style>
 @endsection

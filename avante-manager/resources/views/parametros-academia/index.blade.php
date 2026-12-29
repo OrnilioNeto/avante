@@ -11,7 +11,8 @@
     .params-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:20px}
     .span-6{grid-column:span 6}
     .span-12{grid-column:1/-1}
-    .panel{background:#fff;border:1px solid #dde5dc;border-radius:22px;box-shadow:0 14px 36px rgba(15,21,17,.06);overflow:hidden}
+    .panel{background:#fff;border:1px solid #dde5dc;border-radius:22px;box-shadow:0 14px 36px rgba(15,21,17,.06);overflow:hidden;min-width:0}
+    .params-grid > *{min-width:0}
     .panel__head{padding:18px 20px;border-bottom:1px solid #e5ede5;background:linear-gradient(180deg,#ffffff 0%,#f8faf7 100%)}
     .panel__head h2,.panel__head h3{margin:0;font-size:18px}
     .panel__body{padding:20px}
@@ -51,6 +52,21 @@
     .btn-danger-soft:hover{background:#fff0f2;transform:translateY(-1px)}
     @media (max-width: 980px){
         .span-6,.field-2,.field-3,.field-4,.field-6,.field-8{grid-column:1/-1}
+        .params-hero{padding:22px 18px;border-radius:20px}
+        .params-hero h1{font-size:30px}
+        .panel__head,.panel__body{padding:16px}
+        .section-card__head{padding:14px;flex-wrap:wrap}
+        .params-page{gap:16px}
+    }
+    @media (max-width: 640px){
+        .params-hero{padding:18px 16px;border-radius:18px}
+        .params-hero h1{font-size:26px}
+        .params-hero p{font-size:14px}
+        .panel{border-radius:16px}
+        .panel__body{padding:14px}
+        .soft-table{min-width:560px}
+        .soft-table tbody td{padding:10px 12px}
+        .form-grid{gap:10px}
     }
 </style>
 @endsection

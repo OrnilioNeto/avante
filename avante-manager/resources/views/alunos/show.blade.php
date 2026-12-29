@@ -437,47 +437,63 @@
     @media (max-width: 768px) {
         .aluno-card-grid {
             grid-template-columns: 1fr;
+            gap: 14px;
+            margin-bottom: 22px;
         }
         .aluno-card-main {
             grid-column: span 1;
         }
+        .aluno-card {
+            padding: 20px;
+            border-radius: 14px;
+        }
+        .aluno-card-value {
+            font-size: 26px;
+        }
         .aluno-hero {
-            padding: 22px 20px;
-            border-radius: 18px;
+            padding: 18px 16px;
+            border-radius: 16px;
+            margin-bottom: 20px;
         }
         .aluno-hero-grid {
-            grid-template-columns: 1fr;
-            gap: 20px;
+            gap: 16px;
         }
         .belt-showcase {
-            padding: 16px;
+            padding: 14px;
+            border-radius: 16px;
+        }
+        .belt-showcase__head {
+            margin-bottom: 6px;
+        }
+        .belt-stage {
+            padding: 10px 0 12px;
         }
         .belt {
-            height: 64px;
+            height: 58px;
             border-radius: 13px;
-            --belt-tip-width: 112px;
+            --belt-tip-width: 104px;
         }
         .belt__name {
-            max-width: calc(100% - var(--belt-tip-width) - 28px);
-            font-size: clamp(16px, 5vw, 22px);
+            max-width: calc(100% - var(--belt-tip-width) - 22px);
+            font-size: clamp(14px, 4.6vw, 19px);
         }
         .belt__name.has-center-stripe {
-            padding: 5px 13px;
+            padding: 4px 11px;
         }
         .belt__special-stripes {
-            left: 10px;
+            left: 8px;
             top: 6px;
             bottom: 6px;
             gap: 3px;
-            max-width: 86px;
+            max-width: 74px;
         }
         .belt__special-stripe {
-            flex-basis: 11px;
-            width: 11px;
+            flex-basis: 10px;
+            width: 10px;
         }
         .belt.has-special-stripes .belt__name {
-            left: calc((100% - var(--belt-tip-width)) / 2 + 34px);
-            max-width: calc(100% - var(--belt-tip-width) - 106px);
+            left: calc((100% - var(--belt-tip-width)) / 2 + 27px);
+            max-width: calc(100% - var(--belt-tip-width) - 76px);
         }
         .belt__center-stripe {
             height: 9px;
@@ -496,7 +512,63 @@
             width: 12px;
         }
         .belt-showcase__name {
-            font-size: 20px;
+            font-size: 19px;
+        }
+        .belt-showcase__last {
+            font-size: 11.5px;
+        }
+        .belt-special-legend {
+            gap: 6px 10px;
+            margin-top: 8px;
+            padding-top: 8px;
+        }
+        .belt-special-legend__item {
+            font-size: 10.5px;
+        }
+        .aluno-hero-info {
+            gap: 14px;
+            align-items: flex-start;
+        }
+        .aluno-hero-info__main {
+            width: 100%;
+        }
+        .aluno-hero-actions {
+            width: 100%;
+        }
+        .aluno-hero-actions form {
+            flex: 1 1 120px;
+        }
+        .aluno-hero-actions form .btn {
+            width: 100%;
+        }
+        .aluno-hero-actions .btn {
+            flex: 1 1 auto;
+        }
+    }
+    @media (max-width: 420px) {
+        .belt {
+            height: 54px;
+            --belt-tip-width: 94px;
+        }
+        .belt__special-stripe {
+            flex-basis: 9px;
+            width: 9px;
+        }
+        .belt__special-stripes {
+            max-width: 64px;
+        }
+        .belt.has-special-stripes .belt__name {
+            left: calc((100% - var(--belt-tip-width)) / 2 + 24px);
+            max-width: calc(100% - var(--belt-tip-width) - 66px);
+        }
+        .belt__stripe {
+            flex-basis: 10px;
+            width: 10px;
+        }
+    }
+    @media (max-width: 480px) {
+        .belt.has-special-stripes .belt__name {
+            font-size: 14px;
         }
     }
 </style>
@@ -984,6 +1056,8 @@
     </div>
 </div>
 @endif
+<div class="card mb-4">
+    <div class="card-header">Histórico de Mensalidades</div>
     <div class="card-body">
         @if($aluno->mensalidades->count() > 0)
             <div class="table-responsive">

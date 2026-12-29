@@ -33,9 +33,22 @@
     .login-hint p + p{margin-top:6px}
     @media (max-width: 980px){
         .login-shell{grid-template-columns:1fr}
-        .login-visual{min-height:320px}
-        .login-hero{min-height:320px;padding:28px}
+        .login-visual{min-height:240px}
+        .login-hero{min-height:240px;padding:24px}
         .login-panel{padding:18px 16px 26px}
+    }
+    @media (max-width: 640px){
+        .login-visual{min-height:190px}
+        .login-hero{min-height:190px;padding:18px 16px}
+        .login-hero h1{font-size:28px}
+        .login-hero p{font-size:13.5px;line-height:1.5}
+        .login-hero__badge{padding:6px 10px;font-size:10.5px}
+        .login-panel{padding:14px 12px 22px}
+        .login-card{padding:20px 16px;border-radius:22px}
+        .login-brand img{width:72px;height:72px}
+        .login-brand h2{font-size:21px}
+        .login-fields input{font-size:16px}
+        .login-submit{min-height:48px}
     }
 </style>
 @endsection
