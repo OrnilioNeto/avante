@@ -62,17 +62,17 @@
             <td>{{ $a->filial?->nome }}</td>
             <td><span class="data-chip {{ $statusClass }}">{{ ucfirst($a->status) }}</span></td>
             <td>
-                <a href="{{ route('alunos.edit', $a) }}">Editar</a>
-                |
-                <a href="{{ route('alunos.show', $a) }}">Detalhes</a>
-                |
-                <form method="POST" action="{{ route('alunos.status.toggle', $a) }}" style="display:inline;margin:0" onsubmit="return confirm('{{ $a->status === 'ativo' ? 'Desativar este aluno?' : 'Reativar este aluno?' }}')">
-                    @csrf
-                    @method('PATCH')
-                    <button type="submit" class="{{ $a->status === 'ativo' ? 'btn-danger-soft' : 'btn-primary' }}" style="padding:5px 10px;font-size:12px;border-radius:10px">
-                        {{ $a->status === 'ativo' ? 'Desativar' : 'Reativar' }}
-                    </button>
-                </form>
+                <div class="table-actions">
+                    <a href="{{ route('alunos.edit', $a) }}" class="btn btn-secondary btn-sm">Editar</a>
+                    <a href="{{ route('alunos.show', $a) }}" class="btn btn-outline-primary btn-sm">Detalhes</a>
+                    <form method="POST" action="{{ route('alunos.status.toggle', $a) }}" onsubmit="return confirm('{{ $a->status === 'ativo' ? 'Desativar este aluno?' : 'Reativar este aluno?' }}')">
+                        @csrf
+                        @method('PATCH')
+                        <button type="submit" class="btn btn-sm {{ $a->status === 'ativo' ? 'btn-danger-soft' : 'btn-primary' }}">
+                            {{ $a->status === 'ativo' ? 'Desativar' : 'Reativar' }}
+                        </button>
+                    </form>
+                </div>
             </td>
         </tr>
     @empty

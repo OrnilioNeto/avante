@@ -9,6 +9,7 @@ use App\Models\MensalidadePagamento;
 use App\Models\Modalidade;
 use App\Models\HorarioTreino;
 use App\Models\GraduacaoParametro;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -18,6 +19,7 @@ class AlunoController extends Controller
 {
     public function index()
     {
+        $this->ensureStaff();
         // Global Scope will filter by filial for professors
         $alunos = Aluno::with(['filial', 'horarioTreino'])->get();
         return view('alunos.index', compact('alunos'));
@@ -25,14 +27,124 @@ class AlunoController extends Controller
 
     public function show(Aluno $aluno)
     {
+        $user = Auth::user();
+        if ($user?->isAluno()) {
+            $alunoUser = $this->findAlunoUser($aluno);
+            if (!$alunoUser || (int) $alunoUser->id !== (int) $user->id) {
+                abort(403);
+            }
+        }
+
         $aluno->load(['filial', 'horarioTreino', 'graduacoes.usuario', 'mensalidades.usuario']);
 
         $monthsToNext = $this->monthsToNextGraduation($aluno->faixa, $aluno->grau);
         $baseDate = $aluno->data_ultima_graduacao ?? $aluno->data_inicio;
         $proximaGraduacao = $baseDate ? Carbon::parse($baseDate)->copy()->addMonths($monthsToNext) : null;
         $mensalidadeStatus = $aluno->mensalidadeResumo();
+        $alunoUser = $this->findAlunoUser($aluno);
+        $professoresUnidade = $this->professoresDaUnidade($aluno);
 
-        return view('alunos.show', compact('aluno', 'proximaGraduacao', 'monthsToNext', 'mensalidadeStatus'));
+        return view('alunos.show', compact('aluno', 'proximaGraduacao', 'monthsToNext', 'mensalidadeStatus', 'alunoUser', 'professoresUnidade'));
+    }
+
+    private function professoresDaUnidade(Aluno $aluno)
+    {
+        if (!$aluno->filial_id) {
+            return collect();
+        }
+
+        return User::where('role', 'professor')
+            ->where(function ($query) use ($aluno) {
+                $query->where('filial_id', $aluno->filial_id)
+                    ->orWhereHas('filiaisResponsaveis', function ($q) use ($aluno) {
+                        $q->where('filial_id', $aluno->filial_id);
+                    });
+            })
+            ->orderBy('name')
+            ->get();
+    }
+
+    public function updatePassword(Request $request, Aluno $aluno)
+    {
+        $user = Auth::user();
+
+        if (!$user || (!$user->isAdmin() && !$user->isProfessor())) {
+            abort(403);
+        }
+
+        if ($user->isProfessor() && (int) $user->filial_id !== (int) $aluno->filial_id) {
+            abort(403);
+        }
+
+        $data = $request->validate([
+            'password' => 'required|string|min:6|confirmed',
+        ], [
+            'password.required' => 'Informe a nova senha do aluno.',
+            'password.min' => 'A senha deve ter pelo menos 6 caracteres.',
+            'password.confirmed' => 'A confirmação da senha não confere.',
+        ]);
+
+        $alunoUser = $this->findAlunoUser($aluno);
+        $loginCpf = $aluno->cpf ?: $aluno->responsavel_cpf;
+        $loginCpf = $loginCpf ? preg_replace('/\D+/', '', $loginCpf) : null;
+        $email = $aluno->email ?: ($loginCpf ? $loginCpf . '@aluno.local' : null);
+
+        if (!$alunoUser) {
+            if (!$email) {
+                return back()->withErrors(['password' => 'O aluno não possui CPF nem e-mail cadastrado para criar o acesso.']);
+            }
+
+            $emailEmUso = User::where('email', $email)->exists();
+            if ($emailEmUso) {
+                return back()->withErrors(['password' => 'Já existe outro usuário com o e-mail deste aluno. Não foi possível criar o acesso.']);
+            }
+
+            User::create([
+                'name' => $aluno->nome,
+                'email' => $email,
+                'cpf' => $loginCpf,
+                'data_nascimento' => $aluno->data_nascimento,
+                'telefone' => $aluno->telefone,
+                'faixa' => $aluno->faixa,
+                'grau' => $aluno->grau,
+                'password' => $data['password'],
+                'role' => 'aluno',
+                'filial_id' => $aluno->filial_id,
+            ]);
+
+            return back()->with('success', 'Conta de acesso do aluno criada e senha definida com sucesso.');
+        }
+
+        $alunoUser->update(['password' => $data['password']]);
+
+        return back()->with('success', 'Senha do aluno alterada com sucesso.');
+    }
+
+    private function findAlunoUser(Aluno $aluno): ?User
+    {
+        $cpfs = array_values(array_filter([
+            $aluno->cpf ? preg_replace('/\D+/', '', $aluno->cpf) : null,
+            $aluno->responsavel_cpf ? preg_replace('/\D+/', '', $aluno->responsavel_cpf) : null,
+        ]));
+
+        if (!empty($cpfs)) {
+            $query = User::where('role', 'aluno')->where(function ($q) use ($cpfs) {
+                foreach ($cpfs as $cpf) {
+                    $q->orWhereRaw("REPLACE(REPLACE(REPLACE(REPLACE(cpf, '.', ''), '-', ''), '/', ''), ' ', '') = ?", [$cpf]);
+                }
+            });
+
+            $found = $query->first();
+            if ($found) {
+                return $found;
+            }
+        }
+
+        if (!empty($aluno->email)) {
+            return User::where('role', 'aluno')->where('email', $aluno->email)->first();
+        }
+
+        return null;
     }
 
     public function storeGraduacao(Request $request, Aluno $aluno)
@@ -112,6 +224,7 @@ class AlunoController extends Controller
 
     public function create()
     {
+        $this->ensureStaff();
         $filiais = Filial::orderBy('nome')->get();
         $modalidades = Modalidade::where('ativo', true)->orderBy('nome')->get();
         $horarios = HorarioTreino::where('ativo', true)->orderBy('descricao')->get();
@@ -121,6 +234,7 @@ class AlunoController extends Controller
 
     public function store(Request $request)
     {
+        $this->ensureStaff();
         $data = $this->validateAluno($request);
 
         if (Auth::user()?->isProfessor()) {
@@ -133,6 +247,7 @@ class AlunoController extends Controller
 
     public function edit(Aluno $aluno)
     {
+        $this->ensureStaff();
         $filiais = Filial::orderBy('nome')->get();
         $modalidades = Modalidade::where('ativo', true)->orderBy('nome')->get();
         $horarios = HorarioTreino::where('ativo', true)->orderBy('descricao')->get();
@@ -142,6 +257,7 @@ class AlunoController extends Controller
 
     public function update(Request $request, Aluno $aluno)
     {
+        $this->ensureStaff();
         $data = $request->validate([
             'nome' => 'required|string|max:255',
             'data_nascimento' => 'required|date',
@@ -206,8 +322,17 @@ class AlunoController extends Controller
 
     public function destroy(Aluno $aluno)
     {
+        $this->ensureStaff();
         $aluno->delete();
         return redirect()->route('alunos.index');
+    }
+
+    private function ensureStaff(): void
+    {
+        $user = Auth::user();
+        if (!$user || (!$user->isAdmin() && !$user->isProfessor())) {
+            abort(403);
+        }
     }
 
     private function validateAluno(Request $request): array

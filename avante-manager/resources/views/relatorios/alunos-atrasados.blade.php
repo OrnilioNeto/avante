@@ -8,10 +8,6 @@
     .filtro-field label{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:#5c6b61}
     .filtro-field input,.filtro-field select{padding:8px 12px;border:1px solid #dde5dc;border-radius:8px;font-size:14px}
     .filtro-actions{display:flex;gap:10px;align-items:flex-end;grid-column:1/-1}
-    .filtro-actions button{padding:8px 16px;background:#2f6b32;color:#fff;border:none;border-radius:8px;cursor:pointer;font-weight:800}
-    .filtro-actions button:hover{background:#27592a}
-    .filtro-actions a{padding:8px 16px;background:#dde5dc;color:#1a221c;border:none;border-radius:8px;cursor:pointer;font-weight:800;text-decoration:none;display:inline-flex;align-items:center}
-    .filtro-actions a:hover{background:#d3ddd2}
     .gerencial-grid{display:grid;gap:16px;margin-bottom:20px}
     .gerencial-card{background:linear-gradient(180deg,#fff 0%,#f8faf7 100%);border:1px solid #dde5dc;border-radius:16px;padding:16px}
     .gerencial-card h3{margin:0 0 12px;font-size:16px;color:#1a221c}
@@ -30,9 +26,7 @@
     .table-alunos .ok{background:#edf7ef;color:#2f6b32}
     .table-alunos .warning{background:#fff7e8;color:#9b7a2f}
     .table-alunos .neutral{background:#eef2f3;color:#5c6b61}
-    .links-rapidos{display:flex;gap:8px}
-    .links-rapidos a{display:inline-flex;align-items:center;padding:6px 10px;background:#eef5ee;color:#27402b;text-decoration:none;border-radius:8px;font-size:11px;font-weight:800}
-    .links-rapidos a:hover{background:#e3efe5}
+    .links-rapidos{display:flex;gap:8px;flex-wrap:wrap}
     .empty-state{text-align:center;padding:40px 20px;color:#5c6b61}
     .empty-state h3{font-size:18px;margin-bottom:8px}
     @media (max-width: 980px){
@@ -115,8 +109,8 @@
                 @endif
 
                 <div class="filtro-actions">
-                    <button type="submit">🔍 Filtrar</button>
-                    <a href="{{ route('relatorio.alunos.atrasados') }}">↻ Limpar</a>
+                    <button type="submit" class="btn btn-primary btn-sm">🔍 Filtrar</button>
+                    <a href="{{ route('relatorio.alunos.atrasados') }}" class="btn btn-secondary btn-sm">↻ Limpar</a>
                 </div>
             </form>
         </div>
@@ -159,8 +153,8 @@
                         <td><span class="badge {{ $aluno['mensalidade_class'] }}">{{ $aluno['mensalidade_label'] }}</span></td>
                         <td>
                             <div class="links-rapidos">
-                                <a href="{{ route('alunos.show', $aluno['id']) }}" target="_blank">Ver perfil</a>
-                                <a href="{{ route('alunos.edit', $aluno['id']) }}" target="_blank">Editar</a>
+                                <a href="{{ route('alunos.show', $aluno['id']) }}" target="_blank" class="btn btn-secondary btn-sm">Ver perfil</a>
+                                <a href="{{ route('alunos.edit', $aluno['id']) }}" target="_blank" class="btn btn-outline-primary btn-sm">Editar</a>
                             </div>
                         </td>
                     </tr>

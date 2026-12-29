@@ -61,4 +61,25 @@ class User extends Authenticatable
         {
             return $this->role === 'aluno';
         }
+
+        public function unidadeNomes(): string
+        {
+            if ($this->isProfessor()) {
+                $nomes = $this->filiaisResponsaveis->pluck('nome');
+                if ($this->filial) {
+                    $nomes->push($this->filial->nome);
+                }
+                return $nomes->filter()->unique()->implode(', ');
+            }
+
+            if ($this->isAluno()) {
+                if ($this->filial) {
+                    return $this->filial->nome;
+                }
+                $aluno = Aluno::findByAccessCpf((string) $this->cpf);
+                return $aluno?->filial?->nome ?? '';
+            }
+
+            return $this->filial?->nome ?? '';
+        }
 }

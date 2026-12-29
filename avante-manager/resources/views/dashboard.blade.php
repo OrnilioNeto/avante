@@ -34,6 +34,11 @@
                 <span class="dashboard-hero__eyebrow">Painel de gestão</span>
                 <h1>Visão central da operação da academia</h1>
                 <p>Uma leitura rápida para acompanhar alunos, mensalidades, graduações e filiais sem precisar abrir várias telas. Use este painel para decidir o que precisa de atenção agora.</p>
+                @if(auth()->user()?->isProfessor() && auth()->user()->unidadeNomes() !== '')
+                    <div style="margin-top:12px">
+                        <span class="data-chip" style="background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.18)">Unidade: {{ auth()->user()->unidadeNomes() }}</span>
+                    </div>
+                @endif
                 <div class="dashboard-actions">
                     <a href="{{ route('alunos.index') }}" class="primary">Abrir alunos</a>
                     <a href="{{ route('convites.index') }}" class="secondary">Gerenciar convites</a>
@@ -151,7 +156,11 @@
                                     <td>{{ $item['faixa'] }} / {{ $item['grau'] }}</td>
                                     <td>{{ optional($item['data_ultima_graduacao'])->format('d/m/Y') ?: '-' }}</td>
                                     <td>{{ optional($item['proxima_graduacao'])->format('d/m/Y') ?: '-' }}</td>
-                                    <td class="table-actions"><a href="{{ route('alunos.show', $item['id']) }}">Ver</a></td>
+                                    <td>
+                                        <div class="table-actions">
+                                            <a href="{{ route('alunos.show', $item['id']) }}" class="btn btn-secondary btn-sm">Ver</a>
+                                        </div>
+                                    </td>
                                 </tr>
                             @empty
                                 <tr>

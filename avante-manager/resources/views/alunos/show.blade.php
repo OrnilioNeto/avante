@@ -4,73 +4,281 @@
 @include('partials.dashboard-styles')
 <style>
     .aluno-hero {
-        background: linear-gradient(135deg, #2f6b32 0%, #1a3d1e 50%, #0f1511 100%);
+        background: linear-gradient(120deg, #0f1511 0%, #1d3823 46%, #5b1830 100%);
         color: #fff;
-        padding: 60px 40px;
-        border-radius: 16px;
-        margin-bottom: 32px;
+        padding: 28px 30px;
+        border-radius: 22px;
+        margin-bottom: 28px;
         position: relative;
         overflow: hidden;
+        box-shadow: 0 18px 44px rgba(15,21,17,.20);
     }
     .aluno-hero::before {
         content: '';
         position: absolute;
-        top: -50px;
-        right: -100px;
+        top: -90px;
+        right: -80px;
         width: 300px;
         height: 300px;
-        background: radial-gradient(circle, rgba(255,255,255,.08) 0%, transparent 70%);
+        background: radial-gradient(circle, rgba(255,255,255,.12) 0%, transparent 68%);
         border-radius: 50%;
+        pointer-events: none;
     }
-    .aluno-hero-content {
+    .aluno-hero::after {
+        content: '';
+        position: absolute;
+        left: -90px;
+        bottom: -130px;
+        width: 280px;
+        height: 280px;
+        background: radial-gradient(circle, rgba(255,255,255,.07) 0%, transparent 70%);
+        border-radius: 50%;
+        pointer-events: none;
+    }
+    .aluno-hero-grid {
         position: relative;
         z-index: 1;
-        display: grid;
-        grid-template-columns: 1fr auto;
-        gap: 40px;
-        align-items: center;
-    }
-    .aluno-hero h1 {
-        font-size: 42px;
-        margin: 0 0 12px;
-        font-weight: 900;
-        line-height: 1.1;
-    }
-    .aluno-hero-badge {
-        display: inline-block;
-        background: rgba(255,255,255,.15);
-        padding: 6px 14px;
-        border-radius: 20px;
-        font-size: 12px;
-        font-weight: 700;
-        margin-bottom: 18px;
-        backdrop-filter: blur(10px);
-    }
-    .aluno-hero-quote {
-        font-size: 18px;
-        font-style: italic;
-        line-height: 1.6;
-        opacity: 0.95;
-        max-width: 500px;
-        margin-bottom: 16px;
-    }
-    .aluno-hero-meta {
-        display: flex;
-        gap: 24px;
-        font-size: 14px;
-    }
-    .aluno-hero-stat {
         display: flex;
         flex-direction: column;
+        gap: 22px;
+        align-items: stretch;
     }
-    .aluno-hero-stat span:first-child {
-        opacity: 0.8;
+    .aluno-hero-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: rgba(255,255,255,.12);
+        border: 1px solid rgba(255,255,255,.14);
+        padding: 6px 12px;
+        border-radius: 999px;
+        font-size: 11.5px;
+        font-weight: 800;
+        letter-spacing: .03em;
+        text-transform: uppercase;
+        margin-bottom: 12px;
+        color: rgba(255,255,255,.92);
+        backdrop-filter: blur(10px);
+    }
+    .aluno-hero-status-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 0;
+    }
+    .aluno-hero-info {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        gap: 18px;
+        flex-wrap: wrap;
+    }
+    .aluno-hero-info__main {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+        min-width: 0;
+    }
+    .aluno-hero-info .aluno-hero-badge {
+        margin-bottom: 0;
+    }
+    .aluno-hero-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 6px 11px;
+        border-radius: 999px;
+        background: rgba(255,255,255,.11);
+        border: 1px solid rgba(255,255,255,.16);
+        color: #fff;
         font-size: 12px;
-        margin-bottom: 4px;
+        font-weight: 800;
     }
-    .aluno-hero-stat span:last-child {
-        font-size: 16px;
-        font-weight: 700;
+    .aluno-hero-status__dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #86efac;
+        box-shadow: 0 0 0 3px rgba(134,239,172,.18);
+    }
+    .aluno-hero-status.is-inativo .aluno-hero-status__dot {
+        background: #fca5a5;
+        box-shadow: 0 0 0 3px rgba(252,165,165,.18);
+    }
+    .aluno-hero-status.is-pausado .aluno-hero-status__dot {
+        background: #fcd34d;
+        box-shadow: 0 0 0 3px rgba(252,211,77,.18);
+    }
+    .aluno-hero-since {
+        font-size: 12px;
+        font-weight: 600;
+        color: rgba(255,255,255,.70);
+        padding: 6px 2px;
+    }
+    .aluno-hero-quote {
+        font-size: 14px;
+        font-style: italic;
+        line-height: 1.55;
+        color: rgba(255,255,255,.74);
+        max-width: 520px;
+        margin: 0;
+    }
+    .aluno-hero-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 0;
+    }
+    .aluno-hero-actions .btn {
+        min-height: 38px;
+        padding: 8px 13px;
+        font-size: 12.5px;
+        border-radius: 11px;
+    }
+    .aluno-hero-actions .btn-primary {
+        background: #fff;
+        color: #1a221c;
+        box-shadow: 0 8px 18px rgba(0,0,0,.16);
+    }
+    .aluno-hero-actions .btn-primary:hover {
+        background: #f1f6f1;
+        color: #1a221c;
+    }
+    .aluno-hero-actions .btn-danger-soft {
+        background: rgba(255,255,255,.10);
+        color: #fff;
+        border-color: rgba(255,255,255,.22);
+    }
+    .aluno-hero-actions .btn-danger-soft:hover {
+        background: rgba(255,255,255,.17);
+        color: #fff;
+        border-color: rgba(255,255,255,.30);
+    }
+    .aluno-hero-actions .btn-outline-secondary {
+        background: rgba(255,255,255,.07);
+        color: #fff;
+        border-color: rgba(255,255,255,.18);
+    }
+    .aluno-hero-actions .btn-outline-secondary:hover {
+        background: rgba(255,255,255,.13);
+        color: #fff;
+    }
+    .belt-showcase {
+        background: rgba(255,255,255,.10);
+        border: 1px solid rgba(255,255,255,.20);
+        border-radius: 22px;
+        padding: 20px 24px 22px;
+        backdrop-filter: blur(10px);
+        box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 14px 34px rgba(0,0,0,.16);
+        min-width: 0;
+        width: 100%;
+    }
+    .belt-showcase__head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 10px;
+    }
+    .belt-showcase__eyebrow {
+        font-size: 12.5px;
+        font-weight: 800;
+        letter-spacing: .09em;
+        text-transform: uppercase;
+        color: rgba(255,255,255,.78);
+    }
+    .belt-showcase__grau {
+        font-size: 14px;
+        font-weight: 800;
+        color: #fff;
+        background: rgba(255,255,255,.18);
+        border: 1px solid rgba(255,255,255,.20);
+        padding: 7px 14px;
+        border-radius: 999px;
+        white-space: nowrap;
+    }
+    .belt-stage {
+        padding: 14px 0 18px;
+    }
+    .belt {
+        --belt-color: #f3f3ee;
+        --belt-tip: #141414;
+        --belt-tip-width: 170px;
+        position: relative;
+        height: 88px;
+        border-radius: 18px;
+        margin: 0 auto;
+        max-width: 780px;
+        width: 100%;
+        background: linear-gradient(180deg, rgba(255,255,255,.24), rgba(255,255,255,0) 36%, rgba(0,0,0,.12)), var(--belt-color);
+        box-shadow: 0 16px 32px rgba(0,0,0,.30), inset 0 2px 0 rgba(255,255,255,.25), inset 0 -4px 7px rgba(0,0,0,.16);
+    }
+    .belt__name {
+        position: absolute;
+        left: 34px;
+        right: calc(var(--belt-tip-width) + 26px);
+        top: 50%;
+        transform: translateY(-50%);
+        z-index: 1;
+        margin: 0;
+        text-align: center;
+        font-size: clamp(24px, 3.4vw, 38px);
+        font-weight: 900;
+        line-height: 1;
+        letter-spacing: .02em;
+        text-transform: uppercase;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        color: var(--belt-text, #ffffff);
+        text-shadow: var(--belt-text-shadow, 0 1px 2px rgba(0,0,0,.20));
+    }
+    .belt__tip {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        right: 0;
+        width: var(--belt-tip-width);
+        border-radius: 0 18px 18px 0;
+        background: linear-gradient(180deg, rgba(255,255,255,.14), rgba(0,0,0,.25)), var(--belt-tip);
+        box-shadow: inset 1px 0 0 rgba(255,255,255,.10), -4px 0 10px rgba(0,0,0,.10);
+        z-index: 2;
+    }
+    .belt__stripes {
+        position: absolute;
+        top: 10px;
+        bottom: 10px;
+        right: 22px;
+        display: flex;
+        align-items: stretch;
+        gap: 6px;
+    }
+    .belt__stripe {
+        display: block;
+        flex: 0 1 14px;
+        min-width: 5px;
+        border-radius: 3px;
+        background: linear-gradient(180deg, #ffffff 0%, #ecece5 100%);
+        box-shadow: 0 0 0 1px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.6);
+        opacity: .96;
+    }
+    .belt-showcase__footer {
+        display: flex;
+        justify-content: space-between;
+        gap: 8px 12px;
+        align-items: center;
+        flex-wrap: wrap;
+    }
+    .belt-showcase__name {
+        font-size: 24px;
+        font-weight: 800;
+        color: #fff;
+        letter-spacing: -.01em;
+    }
+    .belt-showcase__last {
+        font-size: 13px;
+        color: rgba(255,255,255,.72);
     }
     .aluno-card-grid {
         display: grid;
@@ -145,14 +353,42 @@
         .aluno-card-main {
             grid-column: span 1;
         }
-        .aluno-hero-content {
-            grid-template-columns: 1fr;
-        }
         .aluno-hero {
-            padding: 40px 24px;
+            padding: 22px 20px;
+            border-radius: 18px;
         }
-        .aluno-hero h1 {
-            font-size: 32px;
+        .aluno-hero-grid {
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+        .belt-showcase {
+            padding: 16px;
+        }
+        .belt {
+            height: 64px;
+            border-radius: 13px;
+            --belt-tip-width: 112px;
+        }
+        .belt__name {
+            left: 18px;
+            right: calc(var(--belt-tip-width) + 16px);
+            font-size: clamp(16px, 5vw, 22px);
+        }
+        .belt__tip {
+            border-radius: 0 13px 13px 0;
+        }
+        .belt__stripes {
+            top: 8px;
+            bottom: 8px;
+            right: 14px;
+            gap: 4px;
+        }
+        .belt__stripe {
+            flex-basis: 9px;
+            min-width: 4px;
+        }
+        .belt-showcase__name {
+            font-size: 20px;
         }
     }
 </style>
@@ -171,50 +407,111 @@
         '"Você é mais forte do que pensa. Venha treinar e descubra."',
     ];
     $fraseAleatoria = $frases[array_rand($frases)];
+
+    $faixaNormalizada = mb_strtolower(trim((string) ($aluno->faixa ?? '')));
+    $faixaNormalizada = strtr($faixaNormalizada, ['á'=>'a','à'=>'a','ã'=>'a','â'=>'a','é'=>'e','ê'=>'e','í'=>'i','ó'=>'o','ô'=>'o','ú'=>'u','ç'=>'c']);
+    $faixaAliases = ['branco'=>'branca','amarelo'=>'amarela','roxo'=>'roxa','preto'=>'preta','vermelho'=>'vermelha'];
+    $faixaNormalizada = $faixaAliases[$faixaNormalizada] ?? $faixaNormalizada;
+    $faixas = [
+        'branca' => ['nome' => 'Branca', 'cor' => '#f3f3ee', 'listra' => '#1b1b1b', 'ponta' => '#171717'],
+        'cinza' => ['nome' => 'Cinza', 'cor' => '#9aa2a8', 'listra' => '#1b1b1b', 'ponta' => '#171717'],
+        'amarela' => ['nome' => 'Amarela', 'cor' => '#f1c232', 'listra' => '#1b1b1b', 'ponta' => '#171717'],
+        'laranja' => ['nome' => 'Laranja', 'cor' => '#e87b23', 'listra' => '#1b1b1b', 'ponta' => '#171717'],
+        'verde' => ['nome' => 'Verde', 'cor' => '#2f7d32', 'listra' => '#f5f5f5', 'ponta' => '#151515'],
+        'azul' => ['nome' => 'Azul', 'cor' => '#1f4e9c', 'listra' => '#f5f5f5', 'ponta' => '#151515'],
+        'roxa' => ['nome' => 'Roxa', 'cor' => '#5b2a86', 'listra' => '#f5f5f5', 'ponta' => '#151515'],
+        'marrom' => ['nome' => 'Marrom', 'cor' => '#6b4226', 'listra' => '#f5f5f5', 'ponta' => '#151515'],
+        'preta' => ['nome' => 'Preta', 'cor' => '#171717', 'listra' => '#ffffff', 'ponta' => '#8f1d2c'],
+        'vermelha' => ['nome' => 'Vermelha', 'cor' => '#b81d2c', 'listra' => '#ffffff', 'ponta' => '#171717'],
+    ];
+    $belt = $faixas[$faixaNormalizada] ?? [
+        'nome' => $aluno->faixa ? ucfirst($aluno->faixa) : 'Branca',
+        'cor' => '#4b6b55',
+        'listra' => '#f5f5f5',
+        'ponta' => '#151515',
+    ];
+    $beltHex = ltrim($belt['cor'], '#');
+    $beltR = hexdec(substr($beltHex, 0, 2));
+    $beltG = hexdec(substr($beltHex, 2, 2));
+    $beltB = hexdec(substr($beltHex, 4, 2));
+    $beltLuminance = (0.299 * $beltR + 0.587 * $beltG + 0.114 * $beltB) / 255;
+    $beltTexto = $beltLuminance > 0.56 ? '#172018' : '#ffffff';
+    $beltTextShadow = $beltLuminance > 0.56 ? '0 1px 0 rgba(255,255,255,.25)' : '0 2px 4px rgba(0,0,0,.28)';
+    $grauAtual = max(0, (int) ($aluno->grau ?? 0));
+    $listrasVisiveis = min($grauAtual, 8);
+    $statusAlunoClasse = in_array($aluno->status, ['ativo', 'inativo', 'pausado'], true) ? $aluno->status : 'inativo';
 @endphp
 
 <div class="dashboard-shell">
     <div class="aluno-hero">
-        <div class="aluno-hero-content">
-            <div>
-                <div class="aluno-hero-badge">{{ $aluno->filial?->nome ?: 'Avante' }}</div>
-                <h1>{{ $aluno->nome }}</h1>
-                <p class="aluno-hero-quote">{{ $fraseAleatoria }}</p>
-                <div class="aluno-hero-meta">
-                    <div class="aluno-hero-stat">
-                        <span>Faixa / Grau</span>
-                        <span>{{ $aluno->faixa }} / {{ $aluno->grau }}</span>
+        <div class="aluno-hero-grid">
+            <div class="belt-showcase">
+                <div class="belt-showcase__head">
+                    <span class="belt-showcase__eyebrow">Graduação atual</span>
+                    <span class="belt-showcase__grau">{{ $grauAtual }}º grau</span>
+                </div>
+                <div class="belt-stage">
+                    <div class="belt" style="--belt-color: {{ $belt['cor'] }}; --belt-tip: {{ $belt['ponta'] }}; --belt-text: {{ $beltTexto }}; --belt-text-shadow: {{ $beltTextShadow }};">
+                        <h1 class="belt__name" title="{{ $aluno->nome }}">{{ $aluno->nome }}</h1>
+                        <span class="belt__tip">
+                            <span class="belt__stripes">
+                                @for($i = 0; $i < $listrasVisiveis; $i++)
+                                    <span class="belt__stripe"></span>
+                                @endfor
+                            </span>
+                        </span>
                     </div>
-                    <div class="aluno-hero-stat">
-                        <span>Status</span>
-                        <span>{{ ucfirst($aluno->status) }}</span>
-                    </div>
-                    @if(auth()->user()?->isAdmin() || auth()->user()?->isProfessor())
-                        <div class="aluno-hero-stat">
-                            <span>Membro desde</span>
-                            <span>{{ optional($aluno->data_inicio)->format('M/Y') }}</span>
-                        </div>
-                    @endif
+                </div>
+                <div class="belt-showcase__footer">
+                    <span class="belt-showcase__name">Faixa {{ $belt['nome'] }}</span>
+                    <span class="belt-showcase__last">Última graduação: {{ optional($aluno->data_ultima_graduacao)->format('d/m/Y') ?: 'sem registro' }}</span>
                 </div>
             </div>
-            @if(!$alunoViewOnly && (auth()->user()?->isAdmin() || auth()->user()?->isProfessor()))
-                <div style="display: flex; gap: 12px; flex-direction: column;">
-                    <a href="{{ route('alunos.edit', $aluno) }}" class="btn btn-primary" style="white-space: nowrap;">Editar aluno</a>
-                    <form method="POST" action="{{ route('alunos.status.toggle', $aluno) }}" onsubmit="return confirm('{{ $aluno->status === 'ativo' ? 'Desativar este aluno?' : 'Reativar este aluno?' }}')">
-                        @csrf
-                        @method('PATCH')
-                        <button type="submit" class="{{ $aluno->status === 'ativo' ? 'btn-danger-soft' : 'btn-primary' }}" style="white-space: nowrap; width: 100%;">
-                            {{ $aluno->status === 'ativo' ? 'Desativar aluno' : 'Reativar aluno' }}
-                        </button>
-                    </form>
-                    <a href="{{ route('alunos.index') }}" class="btn btn-outline-secondary" style="white-space: nowrap;">Voltar</a>
+
+            <div class="aluno-hero-info">
+                <div class="aluno-hero-info__main">
+                    <div class="aluno-hero-badge">Unidade: {{ $aluno->filial?->nome ?: 'Avante' }}</div>
+                    <div class="aluno-hero-status-row">
+                        <span class="aluno-hero-status is-{{ $statusAlunoClasse }}">
+                            <span class="aluno-hero-status__dot"></span>
+                            {{ ucfirst($aluno->status) }}
+                        </span>
+                        @if(auth()->user()?->isAdmin() || auth()->user()?->isProfessor())
+                            <span class="aluno-hero-since">Membro desde {{ optional($aluno->data_inicio)->format('M/Y') ?: '-' }}</span>
+                        @endif
+                    </div>
+                    <p class="aluno-hero-quote">{{ $fraseAleatoria }}</p>
                 </div>
-            @endif
+                @if(!$alunoViewOnly && (auth()->user()?->isAdmin() || auth()->user()?->isProfessor()))
+                    <div class="aluno-hero-actions">
+                        <a href="{{ route('alunos.edit', $aluno) }}" class="btn btn-primary">Editar aluno</a>
+                        <form method="POST" action="{{ route('alunos.status.toggle', $aluno) }}" onsubmit="return confirm('{{ $aluno->status === 'ativo' ? 'Desativar este aluno?' : 'Reativar este aluno?' }}')" style="margin:0">
+                            @csrf
+                            @method('PATCH')
+                            <button type="submit" class="btn btn-danger-soft">
+                                {{ $aluno->status === 'ativo' ? 'Desativar aluno' : 'Reativar aluno' }}
+                            </button>
+                        </form>
+                        <a href="{{ route('alunos.index') }}" class="btn btn-outline-secondary">Voltar</a>
+                    </div>
+                @endif
+            </div>
         </div>
     </div>
 
     @if(session('success'))
-        <div class="alert" style="margin-bottom:18px;background:#f0fdf4;border:1px solid #86efac;color:#166534">{{ session('success') }}</div>
+        <div class="alert alert-success" style="margin-bottom:18px">{{ session('success') }}</div>
+    @endif
+
+    @if($errors->any())
+        <div class="alert alert-danger" style="margin-bottom:18px">
+            <strong>Corrija os erros:</strong>
+            <ul style="margin:6px 0 0 18px">
+                @foreach($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </div>
     @endif
 
     <div class="aluno-card-grid">
@@ -238,16 +535,6 @@
                     @endif
                 </div>
             @endif
-        </div>
-
-        <div class="aluno-card">
-            <span class="aluno-card-title">🥋 Graduação</span>
-            <div class="aluno-card-value">{{ $aluno->faixa }}</div>
-            <div class="aluno-card-hint">
-                Grau: <strong>{{ $aluno->grau }}</strong>
-                <br>
-                Última: {{ optional($aluno->data_ultima_graduacao)->format('d/m/Y') ?: 'sem registro' }}
-            </div>
         </div>
 
         <div class="aluno-card">
@@ -276,31 +563,88 @@
     </div>
     @endif
 
-
     @if(auth()->user()?->isAdmin() || auth()->user()?->isProfessor())
-@php
-    $professoresToApprove = \App\Models\User::whereHas('filiaisResponsaveis', function($q) use ($aluno) {
-        $q->where('filial_id', $aluno->filial_id);
-    })->where('role', 'professor')->get();
-@endphp
+    @php
+        $loginAlunoCpf = $aluno->cpf ?: $aluno->responsavel_cpf;
+        $loginAlunoCpf = $loginAlunoCpf ? preg_replace('/\D+/', '', $loginAlunoCpf) : null;
+    @endphp
+    <div class="card mb-4" id="redefinir-senha">
+        <div class="card-header">Acesso do Aluno</div>
+        <div class="card-body">
+            <div style="display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-bottom:14px">
+                <span style="color:#5c6b61;font-size:14px">
+                    Login do aluno:
+                    <strong style="color:#1a221c">{{ $loginAlunoCpf ?: 'sem CPF cadastrado' }}</strong>
+                    @if($loginAlunoCpf && $aluno->email) <span>ou</span> <strong style="color:#1a221c">{{ $aluno->email }}</strong> @endif
+                </span>
+                @if($alunoUser)
+                    <span class="badge badge-success">Conta de acesso ativa</span>
+                @else
+                    <span class="badge badge-warning">Sem conta de acesso</span>
+                @endif
+            </div>
 
-@if($professoresToApprove->count() > 0)
-<div class="card mb-4">
-    <div class="card-header">Professores Responsáveis da Unidade</div>
-    <div class="card-body">
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px">
-            @foreach($professoresToApprove as $professor)
-                <div style="border:1px solid #e0e0e0;border-radius:8px;padding:12px">
-                    <div><strong style="color:#243126">{{ $professor->name }}</strong></div>
-                    <div style="font-size:13px;color:#666;margin-top:4px">📧 {{ $professor->email }}</div>
-                    <div style="font-size:13px;color:#666;margin-top:2px">📱 {{ $professor->telefone ?: '-' }}</div>
-                    <div style="font-size:13px;color:#666;margin-top:2px">🥋 {{ $professor->faixa }} / {{ $professor->grau }}</div>
+            <p style="color:#5c6b61;font-size:13px;margin-bottom:16px">
+                @if($alunoUser)
+                    Defina uma nova senha para o aluno em caso de esquecimento. A senha anterior será substituída imediatamente.
+                @else
+                    Este aluno ainda não possui conta de acesso. Ao salvar uma nova senha, a conta será criada automaticamente com o CPF ou e-mail cadastrado.
+                @endif
+            </p>
+
+            <form method="POST" action="{{ route('alunos.password.update', $aluno) }}" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;align-items:end">
+                @csrf
+                @method('PATCH')
+                <div>
+                    <label class="form-label">Nova senha</label>
+                    <input type="password" name="password" class="form-control" minlength="6" required autocomplete="new-password">
                 </div>
-            @endforeach
+                <div>
+                    <label class="form-label">Confirmar nova senha</label>
+                    <input type="password" name="password_confirmation" class="form-control" minlength="6" required autocomplete="new-password">
+                </div>
+                <div>
+                    <button type="submit" class="btn btn-primary" style="width:100%">Alterar senha do aluno</button>
+                </div>
+            </form>
         </div>
     </div>
-</div>
-@endif
+    @endif
+
+
+    @if($aluno->filial_id)
+    <div class="card mb-4" id="professores-unidade">
+        <div class="card-header" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+            <span>Professores da Unidade</span>
+            <span class="badge badge-success">{{ $aluno->filial?->nome }}</span>
+        </div>
+        <div class="card-body">
+            @if($professoresUnidade->count() > 0)
+                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px">
+                    @foreach($professoresUnidade as $professor)
+                        @php($fotoProfessor = $professor->profile_photo ? asset('storage/' . $professor->profile_photo) : null)
+                        <div style="border:1px solid #dde5dc;border-radius:16px;padding:16px;background:linear-gradient(180deg,#ffffff 0%,#f8faf7 100%);display:flex;gap:14px;align-items:flex-start">
+                            @if($fotoProfessor)
+                                <img src="{{ $fotoProfessor }}" alt="Foto de {{ $professor->name }}" style="width:52px;height:52px;border-radius:50%;object-fit:cover;border:2px solid #dde5dc;flex-shrink:0">
+                            @else
+                                <div style="width:52px;height:52px;border-radius:50%;background:#e9f2e9;color:#2f6b32;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px;border:2px solid #dde5dc;flex-shrink:0">{{ strtoupper(mb_substr($professor->name ?? 'P', 0, 1)) }}</div>
+                            @endif
+                            <div style="min-width:0">
+                                <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:4px">
+                                    <strong style="color:#1a221c">{{ $professor->name }}</strong>
+                                    <span class="badge badge-neutral">{{ $professor->faixa ?: '-' }} / {{ $professor->grau ?? 0 }}</span>
+                                </div>
+                                <div style="font-size:13px;color:#5c6b61;margin-top:3px;word-break:break-word">📧 {{ $professor->email ?: '-' }}</div>
+                                <div style="font-size:13px;color:#5c6b61;margin-top:3px">📱 {{ $professor->telefone ?: '-' }}</div>
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+            @else
+                <p class="text-muted" style="margin:0">Nenhum professor vinculado a esta unidade no momento.</p>
+            @endif
+        </div>
+    </div>
     @endif
 
 
@@ -461,7 +805,7 @@
 @if(auth()->user()?->isAdmin() || auth()->user()?->isProfessor())
     <div style="display:flex;justify-content:flex-end;gap:12px;margin-top:24px">
         <a href="{{ route('alunos.edit', $aluno) }}" class="btn btn-primary">Editar</a>
-        <a href="{{ route('alunos.index') }}" class="btn btn-outline-danger">Voltar</a>
+        <a href="{{ route('alunos.index') }}" class="btn btn-secondary">Voltar</a>
     </div>
 @endif
 </div>

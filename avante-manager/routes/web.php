@@ -22,6 +22,7 @@ Route::resource('filials', FilialController::class);
 Route::resource('professors', ProfessorController::class);
 Route::resource('alunos', AlunoController::class)->middleware('auth');
 Route::patch('/alunos/{aluno}/status', [AlunoController::class, 'toggleStatus'])->name('alunos.status.toggle')->middleware('auth');
+Route::patch('/alunos/{aluno}/senha', [AlunoController::class, 'updatePassword'])->name('alunos.password.update')->middleware('auth');
 Route::post('/alunos/{aluno}/graduacao', [AlunoController::class, 'storeGraduacao'])->name('alunos.graduacao.store')->middleware('auth');
 Route::post('/alunos/{aluno}/mensalidade', [AlunoController::class, 'storeMensalidade'])->name('alunos.mensalidade.store')->middleware('auth');
 Route::get('/convites', [ConviteAlunoController::class, 'index'])->name('convites.index')->middleware('auth');

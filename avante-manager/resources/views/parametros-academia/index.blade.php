@@ -3,7 +3,7 @@
 @section('page_styles')
 <style>
     .params-page{display:flex;flex-direction:column;gap:22px}
-    .params-hero{position:relative;overflow:hidden;border-radius:26px;padding:28px;background:linear-gradient(135deg,#0f172a 0%,#132948 45%,#1e5aa8 100%);color:#fff;box-shadow:0 18px 50px rgba(11,18,32,.22)}
+    .params-hero{position:relative;overflow:hidden;border-radius:26px;padding:28px;background:linear-gradient(135deg,#0f1511 0%,#223026 45%,#7e1d3d 100%);color:#fff;box-shadow:0 18px 50px rgba(15,21,17,.22)}
     .params-hero::after{content:'';position:absolute;inset:auto -80px -90px auto;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.20) 0%,rgba(255,255,255,0) 68%)}
     .params-hero__eyebrow{display:inline-flex;align-items:center;gap:8px;padding:7px 12px;border-radius:999px;background:rgba(255,255,255,.12);font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
     .params-hero h1{margin:14px 0 10px;font-size:clamp(28px,3.6vw,40px);line-height:1.05;color:#fff}
@@ -11,15 +11,15 @@
     .params-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:20px}
     .span-6{grid-column:span 6}
     .span-12{grid-column:1/-1}
-    .panel{background:#fff;border:1px solid rgba(220,228,242,.95);border-radius:22px;box-shadow:0 14px 36px rgba(15,23,42,.06);overflow:hidden}
-    .panel__head{padding:18px 20px;border-bottom:1px solid #e8eef7;background:linear-gradient(180deg,#ffffff 0%,#f8fbff 100%)}
+    .panel{background:#fff;border:1px solid #dde5dc;border-radius:22px;box-shadow:0 14px 36px rgba(15,21,17,.06);overflow:hidden}
+    .panel__head{padding:18px 20px;border-bottom:1px solid #e5ede5;background:linear-gradient(180deg,#ffffff 0%,#f8faf7 100%)}
     .panel__head h2,.panel__head h3{margin:0;font-size:18px}
     .panel__body{padding:20px}
-    .hint{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:16px;background:#eef5ff;border:1px solid #d7e5ff;color:#23406a;line-height:1.55}
+    .hint{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:16px;background:#eef5ee;border:1px solid #d9e6d8;color:#27402b;line-height:1.55}
     .hint strong{display:block;margin-bottom:4px}
     .chip-row{display:flex;flex-wrap:wrap;gap:10px}
-    .chip{display:inline-flex;align-items:center;gap:8px;padding:9px 12px;border-radius:999px;background:#f3f7ff;border:1px solid #dce5f6;color:#2a3950;font-size:13px;font-weight:600}
-    .chip-remove{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;padding:0;border-radius:50%;background:#fdecee;color:#b33945;border:1px solid #f1c7cc;font-size:15px;font-weight:800;line-height:1;box-shadow:none;cursor:pointer}
+    .chip{display:inline-flex;align-items:center;gap:8px;padding:9px 12px;border-radius:999px;background:#f3f8f3;border:1px solid #d9e6d8;color:#2a3950;font-size:13px;font-weight:600}
+    .chip-remove{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;min-height:0;padding:0;border-radius:50%;background:#fdecee;color:#b33945;border:1px solid #f1c7cc;font-size:15px;font-weight:800;line-height:1;box-shadow:none;cursor:pointer}
     .chip-remove:hover{background:#fbd5da;transform:none;box-shadow:none}
     .soft-table .btn-danger-soft{padding:6px 12px;font-size:12px;border-radius:10px}
     .form-stack{display:grid;gap:14px}
@@ -31,18 +31,19 @@
     .field-12{grid-column:1/-1}
     .field-label{display:block;margin-bottom:8px;font-size:13px;font-weight:700;color:#32415b}
     .field-help{margin-top:6px;color:#6a778d;font-size:12px;line-height:1.45}
+    .form-grid .btn{white-space:normal;line-height:1.2;text-align:center}
     .soft-table{width:100%;border-collapse:separate;border-spacing:0 10px;box-shadow:none;background:transparent}
     .soft-table thead th{background:transparent;border:none;color:#58657d;font-size:12px;text-transform:uppercase;letter-spacing:.06em;padding:0 14px 4px}
     .soft-table tbody tr{background:#fff;box-shadow:0 8px 20px rgba(15,23,42,.05)}
     .soft-table tbody td{border-top:1px solid #edf2f8;border-bottom:1px solid #edf2f8}
     .soft-table tbody td:first-child{border-left:1px solid #edf2f8;border-top-left-radius:16px;border-bottom-left-radius:16px}
     .soft-table tbody td:last-child{border-right:1px solid #edf2f8;border-top-right-radius:16px;border-bottom-right-radius:16px}
-    .section-card{border:1px solid #e3ebf7;border-radius:18px;background:linear-gradient(180deg,#ffffff 0%,#f9fbff 100%);overflow:hidden}
-    .section-card__head{display:flex;justify-content:space-between;gap:16px;align-items:center;padding:16px 18px;border-bottom:1px solid #e6edf8}
+    .section-card{border:1px solid #dde5dc;border-radius:18px;background:linear-gradient(180deg,#ffffff 0%,#f9fbf9 100%);overflow:hidden}
+    .section-card__head{display:flex;justify-content:space-between;gap:16px;align-items:center;padding:16px 18px;border-bottom:1px solid #e5ede5}
     .section-card__title{display:flex;align-items:center;gap:10px;font-weight:800;color:#1f2d45}
     .section-card__meta{color:#6a778d;font-size:13px}
     .section-card__body{padding:0 0 4px}
-    .pill{display:inline-flex;align-items:center;padding:6px 10px;border-radius:999px;background:#eaf2ff;color:#214277;font-size:12px;font-weight:700}
+    .pill{display:inline-flex;align-items:center;padding:6px 10px;border-radius:999px;background:#edf4ed;color:#27402b;font-size:12px;font-weight:700}
     .actions-right{display:flex;justify-content:flex-end}
     .btn-danger-soft{background:#fff;border:1px solid #f1c7cc;color:#b33945;box-shadow:none}
     .btn-danger-soft:hover{background:#fff0f2;transform:translateY(-1px)}
@@ -89,12 +90,12 @@
 
                 <form method="POST" action="{{ route('parametros.modalidades.store') }}" class="form-grid">
                     @csrf
-                    <div class="field-8">
+                    <div class="field-6">
                         <label class="field-label">Nome da modalidade</label>
                         <input type="text" name="nome" class="form-control" placeholder="Ex: Jiu-Jitsu Adulto" required>
                     </div>
-                    <div class="field-4" style="display:flex;align-items:end;">
-                        <button type="submit" class="btn btn-primary">Adicionar modalidade</button>
+                    <div class="field-6" style="display:flex;align-items:end;">
+                        <button type="submit" class="btn btn-primary" style="width:100%">Adicionar modalidade</button>
                     </div>
                 </form>
 
@@ -129,12 +130,12 @@
 
                 <form method="POST" action="{{ route('parametros.horarios.store') }}" class="form-grid">
                     @csrf
-                    <div class="field-8">
+                    <div class="field-6">
                         <label class="field-label">Descrição do horário</label>
                         <input type="text" name="descricao" class="form-control" placeholder="Ex: Seg/Qua/Sex 19:00" required>
                     </div>
-                    <div class="field-4" style="display:flex;align-items:end;">
-                        <button type="submit" class="btn btn-primary">Adicionar horário</button>
+                    <div class="field-6" style="display:flex;align-items:end;">
+                        <button type="submit" class="btn btn-primary" style="width:100%">Adicionar horário</button>
                     </div>
                 </form>
 

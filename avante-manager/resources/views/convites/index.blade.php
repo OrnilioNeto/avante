@@ -131,11 +131,11 @@
                         <td>{{ optional($convite->expires_at)->format('d/m/Y H:i') ?: '-' }}</td>
                         <td>
                             @if(!$convite->active)
-                                <span class="badge">Inativo</span>
+                                <span class="badge badge-neutral">Inativo</span>
                             @elseif($convite->expires_at && now()->greaterThan($convite->expires_at))
-                                <span class="badge">Expirado</span>
+                                <span class="badge badge-danger">Expirado</span>
                             @else
-                                <span class="badge">Ativo</span>
+                                <span class="badge badge-success">Ativo</span>
                             @endif
                         </td>
                         <td>{{ $convite->createdBy?->name ?: '-' }}</td>

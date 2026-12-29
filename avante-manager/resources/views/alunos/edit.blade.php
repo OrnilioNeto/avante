@@ -28,9 +28,9 @@
     </section>
 
 @if($errors->any())
-    <div style="background:#ffebee;border-left:4px solid #c62828;padding:12px;margin-bottom:16px">
+    <div class="alert alert-danger">
         <strong>Corrija os erros:</strong>
-        <ul>
+        <ul style="margin:6px 0 0 18px">
             @foreach($errors->all() as $error)
                 <li>{{ $error }}</li>
             @endforeach
@@ -38,7 +38,7 @@
     </div>
 @endif
 
-<form method="POST" action="{{ route('alunos.update', $aluno) }}" style="display:grid;grid-template-columns:1fr 1fr;gap:14px;background:#fff;padding:20px;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,0.08)">
+<form method="POST" action="{{ route('alunos.update', $aluno) }}" class="form-card">
     @csrf
     @method('PUT')
 
@@ -172,9 +172,9 @@
         </div>
     </div>
 
-    <div style="grid-column:1/-1;display:flex;gap:10px;justify-content:flex-end">
-        <a href="{{ route('alunos.index') }}" style="padding:10px 14px;background:#777;color:#fff;text-decoration:none;border-radius:4px">Cancelar</a>
-        <button type="submit">Atualizar Aluno</button>
+    <div class="form-actions">
+        <a href="{{ route('alunos.index') }}" class="btn btn-secondary">Cancelar</a>
+        <button type="submit" class="btn btn-primary">Atualizar Aluno</button>
     </div>
 </form>
 

@@ -1,12 +1,21 @@
 @extends('layouts.app')
 
 @section('content')
-<h1>Nova Academia</h1>
+<div class="page-header">
+    <div>
+        <span class="page-eyebrow">Cadastros</span>
+        <h1 class="page-title">Nova Academia</h1>
+        <p class="page-subtitle">Cadastre uma nova unidade com endereço, responsáveis e status de funcionamento.</p>
+    </div>
+    <div class="page-actions">
+        <a href="{{ route('filials.index') }}" class="btn btn-secondary">← Voltar</a>
+    </div>
+</div>
 
 @if($errors->any())
-<div style="background:#ffebee;border-left:4px solid #c62828;padding:12px;margin-bottom:16px">
+<div class="alert alert-danger">
     <strong>Corrija os erros:</strong>
-    <ul>
+    <ul style="margin:6px 0 0 18px">
         @foreach($errors->all() as $error)
             <li>{{ $error }}</li>
         @endforeach
@@ -14,7 +23,7 @@
 </div>
 @endif
 
-<form method="POST" action="{{ route('filials.store') }}" style="display:grid;grid-template-columns:1fr 1fr;gap:14px;background:#fff;padding:20px;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,0.08)">
+<form method="POST" action="{{ route('filials.store') }}" class="form-card">
     @csrf
 
     <div>
@@ -77,9 +86,9 @@
         </select>
     </div>
 
-    <div style="grid-column:1/-1;display:flex;gap:10px;justify-content:flex-end">
-        <a href="{{ route('filials.index') }}" style="padding:10px 14px;background:#777;color:#fff;text-decoration:none;border-radius:4px">Cancelar</a>
-        <button type="submit">Salvar Academia</button>
+    <div class="form-actions">
+        <a href="{{ route('filials.index') }}" class="btn btn-secondary">Cancelar</a>
+        <button type="submit" class="btn btn-primary">Salvar Academia</button>
     </div>
 </form>
 @endsection
