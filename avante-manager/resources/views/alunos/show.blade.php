@@ -254,26 +254,27 @@
     }
     .belt__special-stripes {
         position: absolute;
-        left: 16px;
-        top: 11px;
-        bottom: 11px;
+        left: 14px;
+        top: 8px;
+        bottom: 8px;
         z-index: 2;
         display: flex;
         align-items: stretch;
-        gap: 4px;
-        max-width: 86px;
+        gap: 5px;
+        width: max-content;
+        max-width: 112px;
         overflow: hidden;
     }
     .belt__special-stripe {
         display: block;
-        flex: 0 1 10px;
-        min-width: 5px;
-        border-radius: 3px;
-        box-shadow: 0 0 0 2px rgba(255,255,255,.82), 0 2px 5px rgba(0,0,0,.25);
+        flex: 0 0 14px;
+        width: 14px;
+        border-radius: 4px;
+        box-shadow: 0 0 0 2px rgba(255,255,255,.85), 0 2px 6px rgba(0,0,0,.28);
     }
     .belt.has-special-stripes .belt__name {
-        left: calc((100% - var(--belt-tip-width)) / 2 + 40px);
-        max-width: calc(100% - var(--belt-tip-width) - 116px);
+        left: calc((100% - var(--belt-tip-width)) / 2 + 46px);
+        max-width: calc(100% - var(--belt-tip-width) - 132px);
     }
     .belt-special-legend {
         display: flex;
@@ -333,21 +334,22 @@
     }
     .belt__stripes {
         position: absolute;
-        top: 10px;
-        bottom: 10px;
-        right: 22px;
+        top: 8px;
+        bottom: 8px;
+        right: 20px;
         display: flex;
         align-items: stretch;
-        gap: 6px;
+        gap: 7px;
+        width: max-content;
     }
     .belt__stripe {
         display: block;
-        flex: 0 1 14px;
-        min-width: 5px;
-        border-radius: 3px;
+        flex: 0 0 18px;
+        width: 18px;
+        border-radius: 4px;
         background: linear-gradient(180deg, #ffffff 0%, #ecece5 100%);
         box-shadow: 0 0 0 1px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.6);
-        opacity: .96;
+        opacity: .97;
     }
     .belt-showcase__footer {
         display: flex;
@@ -463,18 +465,19 @@
             padding: 5px 13px;
         }
         .belt__special-stripes {
-            left: 12px;
-            top: 8px;
-            bottom: 8px;
+            left: 10px;
+            top: 6px;
+            bottom: 6px;
             gap: 3px;
-            max-width: 62px;
+            max-width: 86px;
         }
         .belt__special-stripe {
-            flex-basis: 8px;
+            flex-basis: 11px;
+            width: 11px;
         }
         .belt.has-special-stripes .belt__name {
-            left: calc((100% - var(--belt-tip-width)) / 2 + 28px);
-            max-width: calc(100% - var(--belt-tip-width) - 82px);
+            left: calc((100% - var(--belt-tip-width)) / 2 + 34px);
+            max-width: calc(100% - var(--belt-tip-width) - 106px);
         }
         .belt__center-stripe {
             height: 9px;
@@ -483,14 +486,14 @@
             border-radius: 0 13px 13px 0;
         }
         .belt__stripes {
-            top: 8px;
-            bottom: 8px;
-            right: 14px;
+            top: 6px;
+            bottom: 6px;
+            right: 12px;
             gap: 4px;
         }
         .belt__stripe {
-            flex-basis: 9px;
-            min-width: 4px;
+            flex-basis: 12px;
+            width: 12px;
         }
         .belt-showcase__name {
             font-size: 20px;

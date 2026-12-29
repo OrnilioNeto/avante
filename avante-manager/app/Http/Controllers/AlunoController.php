@@ -54,7 +54,7 @@ class AlunoController extends Controller
                 return sprintf('%05d-%05d', optional($grau->criterio)->ordem ?? 999, $grau->id);
             })
             ->pluck('cor')
-            ->take(8)
+            ->take(6)
             ->values();
 
         return view('alunos.show', compact(
