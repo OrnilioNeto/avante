@@ -25,6 +25,7 @@
     .login-fields input{width:100%;padding:13px 14px;border-radius:14px;border:1px solid #d7e1d6;background:#fff}
     .login-fields input:focus{border-color:#2f6b32;box-shadow:0 0 0 4px rgba(47,107,50,.11)}
     .login-error{background:#fff3f4;color:#8d2136;padding:12px 14px;border-radius:14px;border:1px solid #f0c8d1;margin-bottom:16px}
+    .login-success{background:#effaf1;color:#1f5e2b;padding:12px 14px;border-radius:14px;border:1px solid #bfe5c5;margin-bottom:16px;line-height:1.5;font-size:14px}
     .login-submit{width:100%;padding:13px 16px;border-radius:14px;background:linear-gradient(135deg,#2f6b32 0%,#7e1d3d 100%);color:#fff;border:none;font-weight:800;letter-spacing:.02em;box-shadow:0 14px 26px rgba(47,107,50,.18)}
     .login-submit:hover{transform:translateY(-1px);box-shadow:0 16px 28px rgba(126,29,61,.22)}
     .login-hint{margin-top:18px;padding:16px;border-radius:18px;background:#f4f7f3;border:1px solid #dde6db}
@@ -55,6 +56,12 @@
                 <h2>Avante</h2>
                 <p>Sistema de Gestão Multi-Filial</p>
             </div>
+
+            @if(session('success'))
+                <div class="login-success" role="status">
+                    {{ session('success') }}
+                </div>
+            @endif
 
             @if(!empty($errors) && $errors->any())
                 <div class="login-error">

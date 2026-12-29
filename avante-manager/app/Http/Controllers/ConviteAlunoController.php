@@ -208,20 +208,41 @@ class ConviteAlunoController extends Controller
             'nome' => 'required|string|max:255',
             'data_nascimento' => 'required|date',
             'telefone' => 'required|string|max:50',
-            'email' => 'required|email|max:255|unique:alunos,email',
+            'email' => 'required|email|max:255|unique:alunos,email|unique:users,email',
             'cpf' => 'nullable|string|max:20',
             'password' => 'required|confirmed|min:6',
             'password_confirmation' => 'required',
             'modalidades' => 'required|array|min:1',
             'modalidades.*' => 'string|max:100',
             'tem_responsavel' => 'nullable|boolean',
-            'responsavel_nome' => 'nullable|string|max:255',
-            'responsavel_cpf' => 'nullable|string|max:20',
+            'responsavel_nome' => 'nullable|required_if:tem_responsavel,1|string|max:255',
+            'responsavel_cpf' => 'nullable|required_if:tem_responsavel,1|string|max:20',
             'responsavel_telefone' => 'nullable|string|max:50',
             'status' => 'nullable|in:ativo,inativo,pausado',
         ];
 
-        $validator = Validator::make($request->all(), $rules);
+        $messages = [
+            'nome.required' => 'Informe o nome completo do aluno.',
+            'nome.max' => 'O nome do aluno é muito longo.',
+            'data_nascimento.required' => 'Informe a data de nascimento.',
+            'data_nascimento.date' => 'Informe uma data de nascimento válida.',
+            'telefone.required' => 'Informe o telefone de contato.',
+            'email.required' => 'Informe o e-mail.',
+            'email.email' => 'Informe um e-mail válido.',
+            'email.unique' => 'Este e-mail já está cadastrado no sistema. Use outro e-mail ou faça login.',
+            'password.required' => 'Crie uma senha para o aluno.',
+            'password.min' => 'A senha deve ter pelo menos 6 caracteres.',
+            'password.confirmed' => 'As senhas não conferem. Digite a mesma senha em "Senha" e "Confirmar Senha".',
+            'password_confirmation.required' => 'Confirme a senha digitada.',
+            'modalidades.required' => 'Selecione pelo menos uma modalidade.',
+            'modalidades.array' => 'Selecione pelo menos uma modalidade.',
+            'modalidades.min' => 'Selecione pelo menos uma modalidade.',
+            'modalidades.*.string' => 'Modalidade inválida.',
+            'responsavel_nome.required_if' => 'Informe o nome do responsável.',
+            'responsavel_cpf.required_if' => 'Informe o CPF do responsável.',
+        ];
+
+        $validator = Validator::make($request->all(), $rules, $messages);
         if ($validator->fails()) {
             Log::warning('Public register validation failed', [
                 'convite_token' => $token,
@@ -238,6 +259,20 @@ class ConviteAlunoController extends Controller
         $cpfAluno = !empty($data['cpf']) ? preg_replace('/\D+/', '', $data['cpf']) : null;
         $cpfResponsavel = !empty($data['responsavel_cpf']) ? preg_replace('/\D+/', '', $data['responsavel_cpf']) : null;
 
+        $cpfErrors = [];
+        if (empty($cpfAluno) && empty($cpfResponsavel)) {
+            $cpfErrors['cpf'] = 'Informe o CPF do aluno ou o CPF do responsável.';
+        }
+        if (!empty($cpfAluno) && strlen($cpfAluno) !== 11) {
+            $cpfErrors['cpf'] = 'Informe um CPF válido para o aluno (11 dígitos).';
+        }
+        if (!empty($cpfResponsavel) && strlen($cpfResponsavel) !== 11) {
+            $cpfErrors['responsavel_cpf'] = 'Informe um CPF válido para o responsável (11 dígitos).';
+        }
+        if (!empty($cpfErrors)) {
+            return back()->withInput()->withErrors($cpfErrors);
+        }
+
         // Security rule: aluno CPF must be unique even if formatting differs.
         if (!empty($cpfAluno)) {
             $cpfExists = Aluno::whereRaw("REPLACE(REPLACE(REPLACE(REPLACE(cpf, '.', ''), '-', ''), '/', ''), ' ', '') = ?", [$cpfAluno])->exists();
@@ -246,17 +281,12 @@ class ConviteAlunoController extends Controller
             }
         }
 
-        // enforce at least one CPF present (aluno or responsavel)
-        if (empty($cpfAluno) && empty($cpfResponsavel)) {
-            return back()->withInput()->withErrors(['cpf' => 'Informe o CPF do aluno ou do responsável.']);
-        }
-
         $data['cpf'] = $cpfAluno;
         $data['responsavel_cpf'] = $cpfResponsavel;
 
         $horario = HorarioTreino::where('ativo', true)->orderBy('descricao')->first();
         if (!$horario) {
-            abort(422, 'Não há horários de treino cadastrados para concluir o cadastro.');
+            return back()->withInput()->withErrors(['cadastro' => 'Não há horários de treino ativos cadastrados. Peça ao professor ou administrador para cadastrar um horário antes de concluir o cadastro.']);
         }
 
         // determine filial: prefer convite filial, else first available filial
@@ -270,51 +300,61 @@ class ConviteAlunoController extends Controller
                     'assigned_filial_id' => $filialId,
                 ]);
             } else {
-                abort(422, 'Convite não está vinculado a nenhuma filial e não existem filiais cadastradas.');
+                return back()->withInput()->withErrors(['cadastro' => 'Este convite não está vinculado a uma unidade e não há unidades cadastradas. Peça ao administrador para configurar uma unidade antes de concluir o cadastro.']);
             }
         }
 
-        DB::transaction(function () use ($request, $data, $convite, $horario, $filialId) {
-            // create user account for aluno
-            $loginCpf = $data['cpf'] ?? $data['responsavel_cpf'];
-            $userEmail = $data['email'] ?? ($loginCpf . '@aluno.local');
+        try {
+            DB::transaction(function () use ($request, $data, $convite, $horario, $filialId) {
+                // create user account for aluno
+                $loginCpf = $data['cpf'] ?? $data['responsavel_cpf'];
+                $userEmail = $data['email'] ?? ($loginCpf . '@aluno.local');
 
-            $user = User::create([
-                'name' => $data['nome'],
-                'email' => $userEmail,
-                'cpf' => $loginCpf,
-                'password' => Hash::make($data['password']),
-                'role' => 'aluno',
-                'filial_id' => $filialId,
+                $user = User::create([
+                    'name' => $data['nome'],
+                    'email' => $userEmail,
+                    'cpf' => $loginCpf,
+                    'password' => Hash::make($data['password']),
+                    'role' => 'aluno',
+                    'filial_id' => $filialId,
+                ]);
+
+                $aluno = Aluno::create([
+                    'nome' => $data['nome'],
+                    'data_nascimento' => $data['data_nascimento'],
+                    'telefone' => $data['telefone'],
+                    'email' => $data['email'],
+                    'cpf' => $data['cpf'] ?? null,
+                    'data_inicio' => now()->toDateString(),
+                    'modalidades' => $data['modalidades'],
+                    'faixa' => 'branca',
+                    'grau' => 0,
+                    'dia_mensalidade' => 1,
+                    'valor_mensalidade' => 60,
+                    'data_ultima_graduacao' => null,
+                    'horario_treino_id' => $horario->id,
+                    'tem_responsavel' => $request->boolean('tem_responsavel'),
+                    'responsavel_nome' => $request->boolean('tem_responsavel') ? ($data['responsavel_nome'] ?? null) : null,
+                    'responsavel_cpf' => $request->boolean('tem_responsavel') ? ($data['responsavel_cpf'] ?? null) : null,
+                    'responsavel_telefone' => $request->boolean('tem_responsavel') ? ($data['responsavel_telefone'] ?? null) : null,
+                    'responsavel_telefone2' => null,
+                    'status' => 'ativo',
+                    'filial_id' => $filialId,
+                ]);
+
+                $convite->update([
+                    'used_at' => now(),
+                ]);
+            });
+        } catch (\Throwable $e) {
+            Log::error('Public register exception', [
+                'message' => $e->getMessage(),
+                'convite_id' => $convite->id ?? null,
+                'input' => $request->except(['password', 'password_confirmation', '_token']),
             ]);
 
-            $aluno = Aluno::create([
-                'nome' => $data['nome'],
-                'data_nascimento' => $data['data_nascimento'],
-                'telefone' => $data['telefone'],
-                'email' => $data['email'],
-                'cpf' => $data['cpf'] ?? null,
-                'data_inicio' => now()->toDateString(),
-                'modalidades' => $data['modalidades'],
-                'faixa' => 'branca',
-                'grau' => 0,
-                'dia_mensalidade' => 1,
-                'valor_mensalidade' => 60,
-                'data_ultima_graduacao' => null,
-                'horario_treino_id' => $horario->id,
-                'tem_responsavel' => $request->boolean('tem_responsavel'),
-                'responsavel_nome' => $request->boolean('tem_responsavel') ? ($data['responsavel_nome'] ?? null) : null,
-                'responsavel_cpf' => $request->boolean('tem_responsavel') ? ($data['responsavel_cpf'] ?? null) : null,
-                'responsavel_telefone' => $request->boolean('tem_responsavel') ? ($data['responsavel_telefone'] ?? null) : null,
-                'responsavel_telefone2' => null,
-                'status' => 'ativo',
-                'filial_id' => $filialId,
-            ]);
-
-            $convite->update([
-                'used_at' => now(),
-            ]);
-        });
+            return back()->withInput()->withErrors(['cadastro' => 'Não foi possível concluir o cadastro agora. Verifique os dados informados e tente novamente.']);
+        }
 
         return redirect()->route('login')->with('success', 'Cadastro realizado com sucesso. Agora faça login para acessar o sistema.');
     }
