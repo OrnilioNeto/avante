@@ -108,7 +108,7 @@
                             <div class="focus-item">
                                 <div>
                                     <strong>{{ $item['nome'] }}</strong>
-                                    <small>{{ $item['filial'] ?: 'Sem filial' }} • {{ $item['faixa'] }} / {{ $item['grau'] }} • Última graduação: {{ optional($item['data_ultima_graduacao'])->format('d/m/Y') ?: 'sem registro' }}</small>
+                                    <small>{{ $item['filial'] ?: 'Sem filial' }} • {{ \App\Support\GraduacaoFaixas::nome($item['faixa']) }} / {{ $item['grau'] }} • Última graduação: {{ optional($item['data_ultima_graduacao'])->format('d/m/Y') ?: 'sem registro' }}</small>
                                 </div>
                                 <div class="focus-item__meta">
                                     <span class="data-chip {{ $item['mensalidade_class'] }}">{{ $item['mensalidade_label'] }}</span>
@@ -153,7 +153,7 @@
                                     <td><strong>{{ $item['nome'] }}</strong></td>
                                     <td>{{ $item['filial'] ?: '-' }}</td>
                                     <td><span class="data-chip {{ $item['mensalidade_class'] }}">{{ $item['mensalidade_label'] }}</span></td>
-                                    <td>{{ $item['faixa'] }} / {{ $item['grau'] }}</td>
+                                    <td>{{ \App\Support\GraduacaoFaixas::nome($item['faixa']) }} / {{ $item['grau'] }}</td>
                                     <td>{{ optional($item['data_ultima_graduacao'])->format('d/m/Y') ?: '-' }}</td>
                                     <td>{{ optional($item['proxima_graduacao'])->format('d/m/Y') ?: '-' }}</td>
                                     <td>

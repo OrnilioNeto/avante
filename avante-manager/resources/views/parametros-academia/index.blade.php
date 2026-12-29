@@ -173,7 +173,9 @@
                     @csrf
                     <div class="field-4">
                         <label class="field-label">Faixa</label>
-                        <input type="text" name="faixa" class="form-control" placeholder="Ex: branca" required>
+                        <select name="faixa" class="form-select" required>
+                            @include('partials.faixa-options', ['selected' => old('faixa')])
+                        </select>
                     </div>
                     <div class="field-2">
                         <label class="field-label">Grau</label>
@@ -201,7 +203,7 @@
                         <tbody>
                         @forelse($graduacaoParametros as $p)
                             <tr>
-                                <td>{{ $p->faixa }}</td>
+                                <td>{{ \App\Support\GraduacaoFaixas::nome($p->faixa) }}</td>
                                 <td>{{ $p->grau }}</td>
                                 <td>{{ $p->meses_para_proxima_graduacao }}</td>
                                 <td>

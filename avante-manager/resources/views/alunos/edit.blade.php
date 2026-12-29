@@ -102,7 +102,9 @@
 
     <div>
         <label>Faixa</label>
-        <input type="text" name="faixa" value="{{ old('faixa', $aluno->faixa) }}" required style="width:100%" />
+        <select name="faixa" required style="width:100%">
+            @include('partials.faixa-options', ['selected' => old('faixa', $aluno->faixa)])
+        </select>
     </div>
 
     <div>

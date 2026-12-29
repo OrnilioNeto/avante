@@ -36,7 +36,7 @@
                         <td>{{ $p->cpf }}</td>
                         <td>{{ $p->telefone }}</td>
                         <td>{{ $p->email }}</td>
-                        <td><span class="badge badge-neutral">{{ $p->faixa }} / {{ $p->grau }}</span></td>
+                        <td><span class="badge badge-neutral">{{ \App\Support\GraduacaoFaixas::nome($p->faixa) }} / {{ $p->grau }}</span></td>
                         <td>{{ $p->filial?->nome ?: '-' }}</td>
                         <td>
                             <div class="table-actions">

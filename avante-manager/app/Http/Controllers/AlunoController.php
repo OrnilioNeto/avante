@@ -10,9 +10,11 @@ use App\Models\Modalidade;
 use App\Models\HorarioTreino;
 use App\Models\GraduacaoParametro;
 use App\Models\User;
+use App\Support\GraduacaoFaixas;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 use Carbon\Carbon;
 
 class AlunoController extends Controller
@@ -155,8 +157,12 @@ class AlunoController extends Controller
             abort(403);
         }
 
+        $request->merge([
+            'faixa_nova' => GraduacaoFaixas::normalizar($request->input('faixa_nova')) ?? $request->input('faixa_nova'),
+        ]);
+
         $data = $request->validate([
-            'faixa_nova' => 'required|string|max:50',
+            'faixa_nova' => ['required', 'string', 'max:50', Rule::in(GraduacaoFaixas::valores())],
             'grau_novo' => 'required|integer|min:0|max:20',
             'graduado_em' => 'required|date',
             'observacao' => 'nullable|string|max:2000',
@@ -175,7 +181,7 @@ class AlunoController extends Controller
             ]);
 
             $aluno->update([
-                'faixa' => strtolower(trim($data['faixa_nova'])),
+                'faixa' => GraduacaoFaixas::normalizar($data['faixa_nova']) ?? strtolower(trim($data['faixa_nova'])),
                 'grau' => $data['grau_novo'],
                 'data_ultima_graduacao' => $data['graduado_em'],
             ]);
@@ -258,6 +264,9 @@ class AlunoController extends Controller
     public function update(Request $request, Aluno $aluno)
     {
         $this->ensureStaff();
+        $request->merge([
+            'faixa' => GraduacaoFaixas::normalizar($request->input('faixa')) ?? $request->input('faixa'),
+        ]);
         $data = $request->validate([
             'nome' => 'required|string|max:255',
             'data_nascimento' => 'required|date',
@@ -266,7 +275,7 @@ class AlunoController extends Controller
             'data_inicio' => 'required|date',
             'modalidades' => 'required|array|min:1',
             'modalidades.*' => 'string|max:100',
-            'faixa' => 'required|string|max:50',
+            'faixa' => ['required', 'string', 'max:50', Rule::in(GraduacaoFaixas::valores())],
             'grau' => 'required|integer|min:0|max:20',
             'dia_mensalidade' => 'required|integer|min:1|max:31',
             'valor_mensalidade' => 'required|numeric|min:0',
@@ -337,6 +346,9 @@ class AlunoController extends Controller
 
     private function validateAluno(Request $request): array
     {
+        $request->merge([
+            'faixa' => GraduacaoFaixas::normalizar($request->input('faixa')) ?? $request->input('faixa'),
+        ]);
         $data = $request->validate([
             'nome' => 'required|string|max:255',
             'data_nascimento' => 'required|date',
@@ -346,7 +358,7 @@ class AlunoController extends Controller
             'data_inicio' => 'required|date',
             'modalidades' => 'required|array|min:1',
             'modalidades.*' => 'string|max:100',
-            'faixa' => 'required|string|max:50',
+            'faixa' => ['required', 'string', 'max:50', Rule::in(GraduacaoFaixas::valores())],
             'grau' => 'required|integer|min:0|max:20',
             'dia_mensalidade' => 'required|integer|min:1|max:31',
             'valor_mensalidade' => 'required|numeric|min:0',
@@ -379,7 +391,7 @@ class AlunoController extends Controller
             return 6;
         }
 
-        $param = GraduacaoParametro::where('faixa', strtolower(trim($faixa)))
+        $param = GraduacaoParametro::where('faixa', GraduacaoFaixas::normalizar($faixa) ?? strtolower(trim((string) $faixa)))
             ->where('grau', $grau ?? 0)
             ->where('ativo', true)
             ->first();

@@ -78,12 +78,7 @@
                     <label>Faixa</label>
                     <select name="faixa">
                         <option value="">Todas</option>
-                        <option value="branca" @selected(($filters['faixa'] ?? null) === 'branca')>Branca</option>
-                        <option value="amarela" @selected(($filters['faixa'] ?? null) === 'amarela')>Amarela</option>
-                        <option value="laranja" @selected(($filters['faixa'] ?? null) === 'laranja')>Laranja</option>
-                        <option value="vermelha" @selected(($filters['faixa'] ?? null) === 'vermelha')>Vermelha</option>
-                        <option value="marrom" @selected(($filters['faixa'] ?? null) === 'marrom')>Marrom</option>
-                        <option value="preta" @selected(($filters['faixa'] ?? null) === 'preta')>Preta</option>
+                        @include('partials.faixa-options', ['selected' => $filters['faixa'] ?? null])
                     </select>
                 </div>
 
@@ -147,7 +142,7 @@
                         <td>
                             <small>{{ $aluno['telefone'] }}<br>{{ $aluno['email'] }}</small>
                         </td>
-                        <td>{{ $aluno['faixa'] }} / {{ $aluno['grau'] }}</td>
+                        <td>{{ \App\Support\GraduacaoFaixas::nome($aluno['faixa']) }} / {{ $aluno['grau'] }}</td>
                         <td>R$ {{ number_format((float) $aluno['valor_mensalidade'], 2, ',', '.') }}</td>
                         <td>{{ optional($aluno['proximo_vencimento'])->format('d/m/Y') ?: '-' }}</td>
                         <td><span class="badge {{ $aluno['mensalidade_class'] }}">{{ $aluno['mensalidade_label'] }}</span></td>

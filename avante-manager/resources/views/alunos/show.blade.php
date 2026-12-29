@@ -214,14 +214,26 @@
         background: linear-gradient(180deg, rgba(255,255,255,.24), rgba(255,255,255,0) 36%, rgba(0,0,0,.12)), var(--belt-color);
         box-shadow: 0 16px 32px rgba(0,0,0,.30), inset 0 2px 0 rgba(255,255,255,.25), inset 0 -4px 7px rgba(0,0,0,.16);
     }
-    .belt__name {
+    .belt__center-stripe {
         position: absolute;
-        left: 34px;
-        right: calc(var(--belt-tip-width) + 26px);
+        left: 0;
+        right: var(--belt-tip-width);
         top: 50%;
         transform: translateY(-50%);
+        height: 13px;
         z-index: 1;
+        box-shadow: inset 0 0 0 1px rgba(0,0,0,.08);
+        pointer-events: none;
+    }
+    .belt__name {
+        position: absolute;
+        left: calc((100% - var(--belt-tip-width)) / 2);
+        top: 50%;
+        transform: translate(-50%, -50%);
+        z-index: 2;
         margin: 0;
+        width: max-content;
+        max-width: calc(100% - var(--belt-tip-width) - 48px);
         text-align: center;
         font-size: clamp(24px, 3.4vw, 38px);
         font-weight: 900;
@@ -234,6 +246,12 @@
         color: var(--belt-text, #ffffff);
         text-shadow: var(--belt-text-shadow, 0 1px 2px rgba(0,0,0,.20));
     }
+    .belt__name.has-center-stripe {
+        padding: 7px 22px;
+        border-radius: 999px;
+        background: var(--belt-color);
+        box-shadow: 0 2px 10px rgba(0,0,0,.14), inset 0 0 0 1px rgba(255,255,255,.10);
+    }
     .belt__tip {
         position: absolute;
         top: 0;
@@ -243,7 +261,7 @@
         border-radius: 0 18px 18px 0;
         background: linear-gradient(180deg, rgba(255,255,255,.14), rgba(0,0,0,.25)), var(--belt-tip);
         box-shadow: inset 1px 0 0 rgba(255,255,255,.10), -4px 0 10px rgba(0,0,0,.10);
-        z-index: 2;
+        z-index: 3;
     }
     .belt__stripes {
         position: absolute;
@@ -370,9 +388,14 @@
             --belt-tip-width: 112px;
         }
         .belt__name {
-            left: 18px;
-            right: calc(var(--belt-tip-width) + 16px);
+            max-width: calc(100% - var(--belt-tip-width) - 28px);
             font-size: clamp(16px, 5vw, 22px);
+        }
+        .belt__name.has-center-stripe {
+            padding: 5px 13px;
+        }
+        .belt__center-stripe {
+            height: 9px;
         }
         .belt__tip {
             border-radius: 0 13px 13px 0;
@@ -408,38 +431,11 @@
     ];
     $fraseAleatoria = $frases[array_rand($frases)];
 
-    $faixaNormalizada = mb_strtolower(trim((string) ($aluno->faixa ?? '')));
-    $faixaNormalizada = strtr($faixaNormalizada, ['á'=>'a','à'=>'a','ã'=>'a','â'=>'a','é'=>'e','ê'=>'e','í'=>'i','ó'=>'o','ô'=>'o','ú'=>'u','ç'=>'c']);
-    $faixaAliases = ['branco'=>'branca','amarelo'=>'amarela','roxo'=>'roxa','preto'=>'preta','vermelho'=>'vermelha'];
-    $faixaNormalizada = $faixaAliases[$faixaNormalizada] ?? $faixaNormalizada;
-    $faixas = [
-        'branca' => ['nome' => 'Branca', 'cor' => '#f3f3ee', 'listra' => '#1b1b1b', 'ponta' => '#171717'],
-        'cinza' => ['nome' => 'Cinza', 'cor' => '#9aa2a8', 'listra' => '#1b1b1b', 'ponta' => '#171717'],
-        'amarela' => ['nome' => 'Amarela', 'cor' => '#f1c232', 'listra' => '#1b1b1b', 'ponta' => '#171717'],
-        'laranja' => ['nome' => 'Laranja', 'cor' => '#e87b23', 'listra' => '#1b1b1b', 'ponta' => '#171717'],
-        'verde' => ['nome' => 'Verde', 'cor' => '#2f7d32', 'listra' => '#f5f5f5', 'ponta' => '#151515'],
-        'azul' => ['nome' => 'Azul', 'cor' => '#1f4e9c', 'listra' => '#f5f5f5', 'ponta' => '#151515'],
-        'roxa' => ['nome' => 'Roxa', 'cor' => '#5b2a86', 'listra' => '#f5f5f5', 'ponta' => '#151515'],
-        'marrom' => ['nome' => 'Marrom', 'cor' => '#6b4226', 'listra' => '#f5f5f5', 'ponta' => '#151515'],
-        'preta' => ['nome' => 'Preta', 'cor' => '#171717', 'listra' => '#ffffff', 'ponta' => '#8f1d2c'],
-        'vermelha' => ['nome' => 'Vermelha', 'cor' => '#b81d2c', 'listra' => '#ffffff', 'ponta' => '#171717'],
-    ];
-    $belt = $faixas[$faixaNormalizada] ?? [
-        'nome' => $aluno->faixa ? ucfirst($aluno->faixa) : 'Branca',
-        'cor' => '#4b6b55',
-        'listra' => '#f5f5f5',
-        'ponta' => '#151515',
-    ];
-    $beltHex = ltrim($belt['cor'], '#');
-    $beltR = hexdec(substr($beltHex, 0, 2));
-    $beltG = hexdec(substr($beltHex, 2, 2));
-    $beltB = hexdec(substr($beltHex, 4, 2));
-    $beltLuminance = (0.299 * $beltR + 0.587 * $beltG + 0.114 * $beltB) / 255;
-    $beltTexto = $beltLuminance > 0.56 ? '#172018' : '#ffffff';
-    $beltTextShadow = $beltLuminance > 0.56 ? '0 1px 0 rgba(255,255,255,.25)' : '0 2px 4px rgba(0,0,0,.28)';
+    $belt = \App\Support\GraduacaoFaixas::dados($aluno->faixa);
     $grauAtual = max(0, (int) ($aluno->grau ?? 0));
     $listrasVisiveis = min($grauAtual, 8);
     $statusAlunoClasse = in_array($aluno->status, ['ativo', 'inativo', 'pausado'], true) ? $aluno->status : 'inativo';
+    $grauOpcoesMax = max(4, $grauAtual, (int) old('grau_novo', $grauAtual));
 @endphp
 
 <div class="dashboard-shell">
@@ -451,8 +447,11 @@
                     <span class="belt-showcase__grau">{{ $grauAtual }}º grau</span>
                 </div>
                 <div class="belt-stage">
-                    <div class="belt" style="--belt-color: {{ $belt['cor'] }}; --belt-tip: {{ $belt['ponta'] }}; --belt-text: {{ $beltTexto }}; --belt-text-shadow: {{ $beltTextShadow }};">
-                        <h1 class="belt__name" title="{{ $aluno->nome }}">{{ $aluno->nome }}</h1>
+                    <div class="belt" style="--belt-color: {{ $belt['cor'] }}; --belt-tip: {{ $belt['ponta'] }}; --belt-text: {{ $belt['texto'] }}; --belt-text-shadow: {{ $belt['texto_sombra'] }};">
+                        @if(!empty($belt['listra_central']))
+                            <span class="belt__center-stripe" style="background: {{ $belt['listra_central'] }};"></span>
+                        @endif
+                        <h1 class="belt__name {{ !empty($belt['listra_central']) ? 'has-center-stripe' : '' }}" title="{{ $aluno->nome }}">{{ $aluno->nome }}</h1>
                         <span class="belt__tip">
                             <span class="belt__stripes">
                                 @for($i = 0; $i < $listrasVisiveis; $i++)
@@ -656,11 +655,17 @@
             @csrf
             <div class="col-md-4">
                 <label class="form-label">Nova faixa</label>
-                <input type="text" name="faixa_nova" class="form-control" value="{{ old('faixa_nova', $aluno->faixa) }}" required>
+                <select name="faixa_nova" class="form-select" required>
+                    @include('partials.faixa-options', ['selected' => old('faixa_nova', $aluno->faixa)])
+                </select>
             </div>
             <div class="col-md-2">
                 <label class="form-label">Novo grau</label>
-                <input type="number" name="grau_novo" min="0" max="20" class="form-control" value="{{ old('grau_novo', $aluno->grau) }}" required>
+                <select name="grau_novo" class="form-select" required>
+                    @for($g = 0; $g <= $grauOpcoesMax; $g++)
+                        <option value="{{ $g }}" @selected((int) old('grau_novo', $aluno->grau) === $g)>{{ $g }}º</option>
+                    @endfor
+                </select>
             </div>
             <div class="col-md-3">
                 <label class="form-label">Data da graduação</label>
@@ -698,8 +703,8 @@
                     @foreach($aluno->graduacoes as $graduacao)
                         <tr>
                             <td><strong>{{ optional($graduacao->graduado_em)->format('d/m/Y') }}</strong></td>
-                            <td>{{ $graduacao->faixa_anterior }} / {{ $graduacao->grau_anterior }}</td>
-                            <td>🥋 {{ $graduacao->faixa_nova }} / {{ $graduacao->grau_novo }}</td>
+                            <td>{{ \App\Support\GraduacaoFaixas::nome($graduacao->faixa_anterior) }} / {{ $graduacao->grau_anterior }}</td>
+                            <td>🥋 {{ \App\Support\GraduacaoFaixas::nome($graduacao->faixa_nova) }} / {{ $graduacao->grau_novo }}</td>
                             @if(auth()->user()?->isAdmin() || auth()->user()?->isProfessor())
                                 <td style="font-size:12px">{{ $graduacao->usuario?->name ?: '-' }}</td>
                             @endif

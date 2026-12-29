@@ -6,6 +6,7 @@ use App\Models\Aluno;
 use App\Models\Filial;
 use App\Models\GraduacaoParametro;
 use App\Models\MensalidadePagamento;
+use App\Support\GraduacaoFaixas;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -92,7 +93,7 @@ class DashboardController extends Controller
             return 6;
         }
 
-        $param = GraduacaoParametro::where('faixa', strtolower(trim($faixa)))
+        $param = GraduacaoParametro::where('faixa', GraduacaoFaixas::normalizar($faixa) ?? strtolower(trim((string) $faixa)))
             ->where('grau', $grau ?? 0)
             ->where('ativo', true)
             ->first();

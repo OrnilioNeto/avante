@@ -6,9 +6,11 @@ use App\Models\AcademiaParametro;
 use App\Models\Modalidade;
 use App\Models\HorarioTreino;
 use App\Models\GraduacaoParametro;
+use App\Support\GraduacaoFaixas;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\Rule;
 
 class ParametroAcademiaController extends Controller
 {
@@ -68,14 +70,20 @@ class ParametroAcademiaController extends Controller
             abort(403);
         }
 
+        $request->merge([
+            'faixa' => GraduacaoFaixas::normalizar($request->input('faixa')) ?? $request->input('faixa'),
+        ]);
+
         $data = $request->validate([
-            'faixa' => 'required|string|max:50',
+            'faixa' => ['required', 'string', 'max:50', Rule::in(GraduacaoFaixas::valores())],
             'grau' => 'required|integer|min:0|max:20',
             'meses_para_proxima_graduacao' => 'required|integer|min:1|max:60',
         ]);
 
+        $faixa = GraduacaoFaixas::normalizar($data['faixa']) ?? strtolower(trim($data['faixa']));
+
         GraduacaoParametro::updateOrCreate(
-            ['faixa' => strtolower(trim($data['faixa'])), 'grau' => $data['grau']],
+            ['faixa' => $faixa, 'grau' => $data['grau']],
             ['meses_para_proxima_graduacao' => $data['meses_para_proxima_graduacao'], 'ativo' => true]
         );
 

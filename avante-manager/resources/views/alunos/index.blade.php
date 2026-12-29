@@ -56,7 +56,7 @@
             <td>{{ $a->nome }}</td>
             <td>{{ $a->telefone }}</td>
             <td>{{ $a->email }}</td>
-            <td>{{ $a->faixa }} / {{ $a->grau }}</td>
+            <td>{{ \App\Support\GraduacaoFaixas::nome($a->faixa) }} / {{ $a->grau }}</td>
             <td>{{ $a->dia_mensalidade }}</td>
             <td>{{ $a->horarioTreino?->descricao }}</td>
             <td>{{ $a->filial?->nome }}</td>
