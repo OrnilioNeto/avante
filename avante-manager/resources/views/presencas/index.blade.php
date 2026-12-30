@@ -10,8 +10,8 @@
         <div class="dashboard-hero__grid">
             <div>
                 <span class="dashboard-hero__eyebrow">Presenças</span>
-                <h1>Listas de presença com QR Code</h1>
-                <p>Crie a lista de presença do treino, exiba o QR Code na academia e acompanhe os check-ins. Alunos que não conseguirem escanear podem ser marcados com OK manualmente pelo professor.</p>
+                <h1>Listas de presença com QR Code fixo</h1>
+                <p>O QR Code é fixo por unidade: imprima e cole na parede. Ele não muda a cada lista ou dia — só é substituído se você clicar em “Gerar novo QR”. Os alunos escaneiam, confirmam e a presença entra na lista de hoje; quem não conseguir escanear pode ser marcado com OK manualmente pelo professor.</p>
                 <div class="dashboard-actions">
                     <a href="{{ route('alunos.index') }}" class="secondary">Ver alunos</a>
                     @if(auth()->user()?->isAdmin())
@@ -50,6 +50,39 @@
     @endif
 
     <div class="card">
+        <div class="card-header" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+            <span>QR Code fixo das unidades (para imprimir e colar na parede)</span>
+            <span class="badge badge-success">Não muda por dia/lista</span>
+        </div>
+        <div class="card-body">
+            <p class="text-muted" style="margin:0 0 16px;font-size:13px">
+                Este é o QR Code padrão de cada unidade. Imprima e deixe disponível na academia: ele permanece o mesmo em todos os dias e listas.
+                Use “Gerar novo QR” somente se precisar invalidar o QR anterior (por exemplo, se ele foi perdido ou compartilhado indevidamente).
+            </p>
+            @if($qrFiliais->isEmpty())
+                <p class="text-muted" style="margin:0">Nenhuma unidade disponível para a sua conta.</p>
+            @else
+                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px">
+                    @foreach($qrFiliais as $qrItem)
+                        <div style="border:1px solid #dde5dc;border-radius:18px;padding:16px;background:linear-gradient(180deg,#ffffff 0%,#f8faf7 100%);text-align:center;display:flex;flex-direction:column;gap:10px;align-items:center">
+                            <strong style="font-size:15px;color:#1a221c">{{ $qrItem['filial']->nome }}</strong>
+                            <img src="{{ $qrItem['data_uri'] }}" alt="QR Code fixo da unidade {{ $qrItem['filial']->nome }}" style="width:100%;max-width:180px;height:auto;background:#fff;border:1px solid #e3ebe3;border-radius:12px;padding:6px">
+                            <div style="width:100%;font-size:11px;color:#5c6b61;word-break:break-all;background:#fff;border:1px solid #e3ebe3;border-radius:8px;padding:6px">{{ $qrItem['url'] }}</div>
+                            <div style="display:flex;flex-direction:column;gap:8px;width:100%">
+                                <a href="{{ route('presencas.unidade.qr', $qrItem['filial']) }}" class="btn btn-primary btn-sm">Abrir pôster / Imprimir</a>
+                                <form method="POST" action="{{ route('presencas.unidade.regenerar-qr', $qrItem['filial']) }}" onsubmit="return confirm('Gerar um novo QR para {{ addslashes($qrItem['filial']->nome) }}? O QR já impresso na parede deixará de funcionar.')" style="margin:0">
+                                    @csrf
+                                    <button type="submit" class="btn btn-outline-danger btn-sm" style="width:100%">Gerar novo QR</button>
+                                </form>
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+            @endif
+        </div>
+    </div>
+
+    <div class="card">
         <div class="card-header">Abrir nova lista de presença</div>
         <div class="card-body">
             @if($filiais->isEmpty())
@@ -79,11 +112,11 @@
                         </select>
                     </div>
                     <div>
-                        <button type="submit" class="btn btn-primary" style="width:100%">Abrir lista e gerar QR</button>
+                        <button type="submit" class="btn btn-primary" style="width:100%">Abrir lista de presença</button>
                     </div>
                 </form>
                 <p class="text-muted" style="margin:12px 0 0;font-size:12.5px">
-                    O QR Code funciona somente na data da lista. O aluno escaneia com a câmera do celular, entra na conta de aluno e confirma a presença.
+                    O QR Code é fixo da unidade e não muda ao abrir uma lista. O aluno escaneia o QR da parede com a câmera do celular, entra na conta de aluno e confirma a presença; ela entra na lista de hoje (no horário do aluno) ou na lista aberta para hoje.
                     Check-ins feitos em outra unidade também são lançados na lista da unidade do aluno, com observação.
                 </p>
             @endif
@@ -160,7 +193,9 @@
                             <td>
                                 <div class="table-actions">
                                     <a href="{{ route('presencas.show', $lista) }}" class="btn btn-primary btn-sm">Abrir lista</a>
-                                    <a href="{{ route('presencas.qr.exibir', $lista) }}" class="btn btn-secondary btn-sm">Exibir QR</a>
+                                    @if($lista->filial)
+                                        <a href="{{ route('presencas.unidade.qr', $lista->filial) }}" class="btn btn-secondary btn-sm">QR da unidade</a>
+                                    @endif
                                 </div>
                             </td>
                         </tr>

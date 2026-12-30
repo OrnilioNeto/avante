@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Aluno;
+use App\Models\Filial;
 use App\Models\HorarioTreino;
 use App\Models\ListaPresenca;
 use App\Models\Scopes\FilterByFilialScope;
@@ -23,6 +24,16 @@ class PresencaController extends Controller
         $user = $this->usuarioStaff();
         $filiais = $this->presencaService->filiaisPermitidas($user);
         $horarios = HorarioTreino::query()->where('ativo', true)->orderBy('descricao')->get();
+
+        $qrFiliais = $filiais->map(function (Filial $filial) {
+            $url = $this->presencaService->urlQrFilial($filial);
+
+            return [
+                'filial' => $filial,
+                'url' => $url,
+                'data_uri' => $this->presencaService->qrDataUriFilial($filial),
+            ];
+        });
 
         $query = ListaPresenca::query()
             ->with(['filial', 'horarioTreino', 'criadaPor'])
@@ -60,6 +71,7 @@ class PresencaController extends Controller
 
         return view('presencas.index', [
             'filiais' => $filiais,
+            'qrFiliais' => $qrFiliais,
             'horarios' => $horarios,
             'listas' => $listas,
             'hoje' => $this->presencaService->hoje(),
@@ -96,7 +108,7 @@ class PresencaController extends Controller
         );
 
         $mensagem = $lista->wasRecentlyCreated
-            ? 'Lista de presença criada e QR Code gerado.'
+            ? 'Lista de presença criada. O QR Code fixo da unidade continua o mesmo.'
             : 'Já existia uma lista para esta unidade, data e horário. Ela foi aberta.';
 
         return redirect()->route('presencas.show', $lista)->with('success', $mensagem);
@@ -111,56 +123,46 @@ class PresencaController extends Controller
 
         $linhas = $this->presencaService->montarLinhasLista($lista);
         $resumo = $this->presencaService->resumoLista($lista);
-        $urlQr = $this->presencaService->urlQr($lista);
-        $qrDataUri = $this->presencaService->qrDataUri($lista);
-        $listaDeHoje = $this->presencaService->listaEhDeHoje($lista);
-        $podeExibirQr = !$lista->estaFechada() && $listaDeHoje;
+        $urlQr = $this->presencaService->urlQrFilial($lista->filial);
+        $qrDataUri = $this->presencaService->qrDataUriFilial($lista->filial);
 
         return view('presencas.show', compact(
             'lista',
             'linhas',
             'resumo',
             'urlQr',
-            'qrDataUri',
-            'listaDeHoje',
-            'podeExibirQr'
+            'qrDataUri'
         ));
     }
 
-    public function qr(ListaPresenca $lista)
+    /**
+     * Pôster/impressão do QR Code fixo da unidade.
+     */
+    public function qrUnidade(Filial $filial)
     {
         $user = $this->usuarioStaff();
-        $this->garantirAcessoLista($user, $lista);
+        $this->garantirAcessoFilial($user, $filial);
 
-        $lista->load(['filial', 'horarioTreino']);
+        $urlQr = $this->presencaService->urlQrFilial($filial);
+        $qrDataUri = $this->presencaService->qrDataUriFilial($filial);
 
-        $resumo = $this->presencaService->resumoLista($lista);
-        $urlQr = $this->presencaService->urlQr($lista);
-        $qrDataUri = $this->presencaService->qrDataUri($lista);
-        $listaDeHoje = $this->presencaService->listaEhDeHoje($lista);
-
-        return view('presencas.qr', compact('lista', 'resumo', 'urlQr', 'qrDataUri', 'listaDeHoje'));
+        return view('presencas.qr', compact('filial', 'urlQr', 'qrDataUri'));
     }
 
-    public function resumo(ListaPresenca $lista)
+    /**
+     * Opção manual de gerar um novo QR para a unidade (por padrão o QR nunca muda).
+     */
+    public function regenerarQrUnidade(Filial $filial)
     {
         $user = $this->usuarioStaff();
-        $this->garantirAcessoLista($user, $lista);
+        $this->garantirAcessoFilial($user, $filial);
 
-        $lista->load(['filial', 'horarioTreino']);
-        $resumo = $this->presencaService->resumoLista($lista);
-        $html = view('presencas.partials.ultimos', ['ultimos' => $resumo['ultimos']])->render();
+        $this->presencaService->tokenQrFilial($filial, true);
 
-        return response()->json([
-            'esperados' => $resumo['esperados'],
-            'presentes' => $resumo['presentes'],
-            'confirmados_esperados' => $resumo['confirmados_esperados'],
-            'faltantes' => $resumo['faltantes'],
-            'visitantes' => $resumo['visitantes'],
-            'fora_horario' => $resumo['fora_horario'],
-            'fechada' => $lista->estaFechada(),
-            'html' => $html,
-        ]);
+        return redirect()->back()->with(
+            'success',
+            'Novo QR Code gerado para a unidade ' . $filial->nome . '. O QR anterior (impresso) foi invalidado.'
+        );
     }
 
     public function fechar(ListaPresenca $lista)
@@ -175,7 +177,7 @@ class PresencaController extends Controller
             ]);
         }
 
-        return back()->with('success', 'Lista fechada. O QR Code não aceitará novos check-ins.');
+        return back()->with('success', 'Lista fechada. Novos check-ins para esta lista ficam bloqueados até reabrir.');
     }
 
     public function reabrir(ListaPresenca $lista)
@@ -191,17 +193,6 @@ class PresencaController extends Controller
         }
 
         return back()->with('success', 'Lista reaberta.');
-    }
-
-    public function regenerarQr(ListaPresenca $lista)
-    {
-        $user = $this->usuarioStaff();
-        $this->garantirAcessoLista($user, $lista);
-
-        $lista->update(['token' => $this->presencaService->novoToken()]);
-
-        return redirect()->route('presencas.show', $lista)
-            ->with('success', 'Novo QR Code gerado. O QR anterior foi invalidado.');
     }
 
     public function toggleManual(Request $request, ListaPresenca $lista, string $alunoId)
@@ -264,6 +255,13 @@ class PresencaController extends Controller
         }
 
         return $user;
+    }
+
+    private function garantirAcessoFilial(User $user, Filial $filial): void
+    {
+        if (!$this->presencaService->podeGerenciarFilial($user, (int) $filial->id)) {
+            abort(403, 'Você não tem acesso a esta unidade.');
+        }
     }
 
     private function garantirAcessoLista(User $user, ListaPresenca $lista): void

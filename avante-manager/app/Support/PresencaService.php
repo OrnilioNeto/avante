@@ -111,9 +111,83 @@ class PresencaService
     {
         do {
             $token = Str::random(48);
-        } while (ListaPresenca::query()->where('token', $token)->exists());
+        } while (
+            ListaPresenca::query()->where('token', $token)->exists()
+            || Filial::query()->where('qr_token', $token)->exists()
+        );
 
         return $token;
+    }
+
+    /**
+     * Token do QR Code fixo da unidade. Só gera um novo se ainda não existir
+     * ou se a regeneração for solicitada explicitamente.
+     */
+    public function tokenQrFilial(Filial $filial, bool $regenerar = false): string
+    {
+        if (!$regenerar && !empty($filial->qr_token)) {
+            return $filial->qr_token;
+        }
+
+        $token = $this->novoToken();
+        $filial->forceFill(['qr_token' => $token])->save();
+
+        return $token;
+    }
+
+    public function urlQrFilial(Filial $filial): string
+    {
+        return route('presencas.qr', ['token' => $this->tokenQrFilial($filial)]);
+    }
+
+    public function qrDataUriFilial(Filial $filial): string
+    {
+        return QrCodeSvg::dataUri($this->urlQrFilial($filial));
+    }
+
+    /**
+     * Lista já existente que deve receber o check-in do aluno em uma unidade/data.
+     * Prioridade: horário do aluno -> lista geral (todos os horários) -> única lista manual aberta do dia.
+     */
+    public function localizarListaParaCheckinUnidade(int $filialId, string $dataYmd, ?int $horarioAlunoId): ?ListaPresenca
+    {
+        $base = ListaPresenca::query()
+            ->where('filial_id', $filialId)
+            ->whereDate('data', $dataYmd);
+
+        if ($horarioAlunoId) {
+            $exata = (clone $base)->where('horario_treino_id', $horarioAlunoId)->orderBy('id')->first();
+            if ($exata) {
+                return $exata;
+            }
+        }
+
+        $geral = (clone $base)->whereNull('horario_treino_id')->orderBy('id')->first();
+        if ($geral) {
+            return $geral;
+        }
+
+        $manuaisAbertas = (clone $base)
+            ->where('automatica', false)
+            ->whereNull('fechada_em')
+            ->orderBy('id')
+            ->get();
+
+        if ($manuaisAbertas->count() === 1) {
+            return $manuaisAbertas->first();
+        }
+
+        return null;
+    }
+
+    public function obterListaParaCheckinUnidade(int $filialId, string $dataYmd, ?int $horarioAlunoId): ListaPresenca
+    {
+        $lista = $this->localizarListaParaCheckinUnidade($filialId, $dataYmd, $horarioAlunoId);
+        if ($lista) {
+            return $lista;
+        }
+
+        return $this->obterOuCriarLista($filialId, $dataYmd, $horarioAlunoId, null, true);
     }
 
     public function listaEhDeHoje(ListaPresenca $lista): bool
@@ -343,13 +417,11 @@ class PresencaService
             ]);
 
             if ($cruzada) {
-                // Cria/usa a lista da unidade do aluno no horário dele para registrar o OK com observação.
-                $listaOrigem = $this->obterOuCriarLista(
+                // Cria/usa a lista da unidade do aluno para registrar o OK com observação.
+                $listaOrigem = $this->obterListaParaCheckinUnidade(
                     $filialAlunoId,
                     $lista->data->toDateString(),
-                    $aluno->horario_treino_id ? (int) $aluno->horario_treino_id : null,
-                    null,
-                    true
+                    $aluno->horario_treino_id ? (int) $aluno->horario_treino_id : null
                 );
 
                 $observacaoOrigem = 'Treinou na unidade ' . $nomeLista . ' em ' . $this->formatarDataLocal($lista->data) . '.';
@@ -384,6 +456,44 @@ class PresencaService
             }
 
             return $this->resultadoCheckin($lista, $aluno, false, $cruzada, $nomeLista);
+        });
+    }
+
+    /**
+     * Confirma a presença pelo QR Code fixo da unidade. A presença entra na lista de hoje
+     * da unidade (criando automaticamente se ainda não existir) e, se o aluno for de outra
+     * unidade, também na lista de hoje da unidade dele com observação.
+     */
+    public function registrarCheckinUnidade(Filial $filial, Aluno $aluno, User $user): array
+    {
+        return DB::transaction(function () use ($filial, $aluno, $user) {
+            $filial = Filial::query()->lockForUpdate()->find($filial->id);
+            if (!$filial) {
+                return ['ok' => false, 'mensagem' => 'Unidade não encontrada.'];
+            }
+
+            if ($aluno->status !== 'ativo') {
+                return [
+                    'ok' => false,
+                    'mensagem' => 'Sua matrícula está ' . $aluno->status
+                        . '. Procure o professor para registrar sua presença manualmente.',
+                ];
+            }
+
+            $aluno->loadMissing(['filial', 'horarioTreino']);
+            $hoje = $this->hoje()->toDateString();
+            $horarioId = $aluno->horario_treino_id ? (int) $aluno->horario_treino_id : null;
+
+            $lista = $this->obterListaParaCheckinUnidade((int) $filial->id, $hoje, $horarioId);
+
+            if ($lista->estaFechada()) {
+                return [
+                    'ok' => false,
+                    'mensagem' => 'A lista de presença de hoje desta unidade está fechada. Procure o professor.',
+                ];
+            }
+
+            return $this->registrarCheckin($lista, $aluno, $user);
         });
     }
 
@@ -540,13 +650,4 @@ class PresencaService
             ->values();
     }
 
-    public function urlQr(ListaPresenca $lista): string
-    {
-        return route('presencas.qr', ['token' => $lista->token]);
-    }
-
-    public function qrDataUri(ListaPresenca $lista): string
-    {
-        return QrCodeSvg::dataUri($this->urlQr($lista));
-    }
 }

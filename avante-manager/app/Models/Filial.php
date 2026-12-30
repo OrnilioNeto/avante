@@ -8,6 +8,7 @@ class Filial extends Model
 {
     protected $fillable = [
         'nome',
+        'qr_token',
         'is_filial',
         'status',
         'rua',

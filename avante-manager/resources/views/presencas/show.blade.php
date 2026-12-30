@@ -118,14 +118,12 @@
                     Horário: <strong>{{ $lista->horarioTreino?->descricao ?: 'Todos os horários' }}</strong>.
                     @if($lista->estaFechada())
                         Lista fechada em {{ $presencaService->formatarDataHoraLocal($lista->fechada_em) }}.
-                    @elseif(!$listaDeHoje)
-                        O QR Code está inativo porque a lista não é de hoje ({{ $presencaService->hoje()->format('d/m/Y') }}).
                     @else
-                        QR Code ativo hoje. Alunos escaneiam com a câmera do celular para confirmar a presença.
+                        Lista aberta. O QR Code é o fixo da unidade: os alunos escaneiam o QR da parede e a presença entra na lista de hoje (ou nesta lista, se ela for a lista de hoje correspondente).
                     @endif
                 </p>
                 <div class="dashboard-actions no-print">
-                    <a href="{{ route('presencas.qr.exibir', $lista) }}" class="primary">Exibir QR em tela cheia</a>
+                    <a href="{{ route('presencas.unidade.qr', $lista->filial) }}" class="primary">Abrir pôster / Imprimir QR</a>
                     <a href="{{ route('presencas.index') }}" class="secondary">Voltar para listas</a>
                 </div>
             </div>
@@ -167,27 +165,18 @@
     <div class="presenca-top-grid">
         <div class="card">
             <div class="card-header" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
-                <span>QR Code da lista</span>
-                @if($podeExibirQr)
-                    <span class="badge badge-success">Ativo hoje</span>
-                @else
-                    <span class="badge badge-warning">Inativo</span>
-                @endif
+                <span>QR Code fixo da unidade</span>
+                <span class="badge badge-success">Fixo — não muda por lista/dia</span>
             </div>
             <div class="card-body">
-                <div class="presenca-qr-box {{ $podeExibirQr ? '' : 'is-inativo' }}">
-                    <img src="{{ $qrDataUri }}" alt="QR Code para confirmar presença em {{ $lista->filial?->nome }} em {{ optional($lista->data)->format('d/m/Y') }}">
-                    @if($podeExibirQr)
-                        <div class="presenca-qr-aviso is-ativo">QR ativo — válido somente hoje ({{ $presencaService->hoje()->format('d/m/Y') }})</div>
-                    @elseif($lista->estaFechada())
-                        <div class="presenca-qr-aviso is-inativo">Lista fechada. Reabra a lista para reativar o QR.</div>
-                    @else
-                        <div class="presenca-qr-aviso is-inativo">QR válido somente em {{ optional($lista->data)->format('d/m/Y') }}.</div>
-                    @endif
+                <div class="presenca-qr-box">
+                    <img src="{{ $qrDataUri }}" alt="QR Code fixo para confirmar presença em {{ $lista->filial?->nome }}">
+                    <div class="presenca-qr-aviso is-ativo">QR fixo de {{ $lista->filial?->nome ?: 'academia' }} — imprima e cole na parede</div>
                     <div class="presenca-qr-url">{{ $urlQr }}</div>
                 </div>
                 <p class="text-muted" style="margin:14px 0 0;font-size:12.5px;line-height:1.5">
-                    O aluno aponta a câmera do celular para este QR Code, faz login (se ainda não estiver logado) e confirma a presença.
+                    O aluno escaneia o QR fixo da parede, faz login (se ainda não estiver logado) e confirma a presença.
+                    A presença entra automaticamente na lista de hoje; este QR permanece o mesmo entre dias e listas e só muda se você clicar em “Gerar novo QR”.
                 </p>
             </div>
         </div>
@@ -219,9 +208,9 @@
                 </div>
 
                 <div class="presenca-acoes-rapidas">
-                    <a href="{{ route('presencas.qr.exibir', $lista) }}" class="btn btn-primary btn-sm">Tela de QR</a>
+                    <a href="{{ route('presencas.unidade.qr', $lista->filial) }}" class="btn btn-primary btn-sm">Abrir pôster / Imprimir QR</a>
                     <button type="button" class="btn btn-secondary btn-sm" onclick="window.print()">Imprimir lista</button>
-                    <form method="POST" action="{{ route('presencas.regenerar-qr', $lista) }}" onsubmit="return confirm('Gerar um novo QR Code? O QR exibido anteriormente deixará de funcionar.')">
+                    <form method="POST" action="{{ route('presencas.unidade.regenerar-qr', $lista->filial) }}" onsubmit="return confirm('Gerar um novo QR para esta unidade? O QR já impresso na parede deixará de funcionar.')">
                         @csrf
                         <button type="submit" class="btn btn-secondary btn-sm">Gerar novo QR</button>
                     </form>

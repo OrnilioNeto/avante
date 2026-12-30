@@ -36,7 +36,7 @@
     }
     .qr-layout {
         display: grid;
-        grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr);
+        grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr);
         gap: 20px;
         align-items: stretch;
     }
@@ -45,29 +45,24 @@
         border-radius: 24px;
         border: 1px solid #dde5dc;
         box-shadow: var(--shadow);
-        padding: 26px;
+        padding: 30px 26px;
         display: flex;
         flex-direction: column;
         align-items: center;
         justify-content: center;
         text-align: center;
-        gap: 12px;
+        gap: 14px;
     }
     .qr-card__unidade {
-        font-size: clamp(22px, 3vw, 38px);
+        font-size: clamp(24px, 3.2vw, 42px);
         font-weight: 900;
         letter-spacing: -.02em;
         line-height: 1.1;
         color: #1a221c;
     }
-    .qr-card__data {
-        font-size: 16px;
-        font-weight: 800;
-        color: #2f6b32;
-    }
     .qr-card img {
         width: 100%;
-        max-width: 430px;
+        max-width: 480px;
         height: auto;
         display: block;
         background: #fff;
@@ -75,144 +70,58 @@
         border: 1px solid #e3ebe3;
         border-radius: 20px;
     }
-    .qr-card.is-inativo img {
-        opacity: .28;
-        filter: grayscale(1);
-    }
     .qr-card__instrucao {
-        font-size: clamp(15px, 1.6vw, 19px);
+        font-size: clamp(16px, 1.8vw, 22px);
         font-weight: 800;
         color: #1a221c;
         max-width: 42ch;
     }
     .qr-card__url {
-        font-size: 11.5px;
+        font-size: 12px;
         color: #5c6b61;
         word-break: break-all;
         max-width: 100%;
+    }
+    .qr-card__fixo {
+        color: #2f6b32;
+        font-size: 13px;
+        font-weight: 800;
+        background: #edf7ef;
+        border: 1px solid #cfe6d2;
+        border-radius: 999px;
+        padding: 7px 14px;
     }
     .qr-side {
         background: #fff;
         border-radius: 24px;
         border: 1px solid #dde5dc;
         box-shadow: var(--shadow);
-        padding: 22px;
+        padding: 24px;
         display: flex;
         flex-direction: column;
         gap: 16px;
     }
-    .qr-live-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        gap: 10px;
-        flex-wrap: wrap;
-    }
-    .qr-live-header h2 {
+    .qr-side h2 {
         margin: 0;
         font-size: 20px;
     }
-    .qr-live-dot {
-        display: inline-flex;
-        align-items: center;
-        gap: 7px;
-        padding: 6px 11px;
-        border-radius: 999px;
-        background: #e9f2e9;
-        color: #255a29;
-        font-size: 12px;
-        font-weight: 800;
-    }
-    .qr-live-dot::before {
-        content: '';
-        width: 8px;
-        height: 8px;
-        border-radius: 50%;
-        background: #2f6b32;
-        box-shadow: 0 0 0 3px rgba(47,107,50,.18);
-    }
-    .qr-numero-grande {
-        text-align: center;
-        padding: 16px;
-        border-radius: 18px;
-        background: linear-gradient(180deg, #f4faf5 0%, #e9f4ea 100%);
-        border: 1px solid #d5e8d7;
-    }
-    .qr-numero-grande > strong {
-        display: block;
-        font-size: clamp(44px, 6vw, 68px);
-        line-height: 1;
-        color: #255a29;
-        font-weight: 900;
-    }
-    .qr-numero-grande > span {
-        display: block;
-        margin-top: 6px;
-        color: #42604a;
-        font-size: 13px;
-        font-weight: 700;
-    }
-    .qr-numero-grande > span span {
-        display: inline;
+    .qr-side ul {
         margin: 0;
-        color: inherit;
-        font-size: inherit;
-        font-weight: 800;
-    }
-    .qr-mini-stats {
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 10px;
-    }
-    .qr-mini-stat {
-        padding: 12px;
-        border-radius: 14px;
-        border: 1px solid #dde5dc;
-        background: #f8faf7;
-        text-align: center;
-    }
-    .qr-mini-stat strong {
-        display: block;
-        font-size: 22px;
-        line-height: 1;
-        color: #1a221c;
-        font-weight: 900;
-    }
-    .qr-mini-stat span {
-        display: block;
-        margin-top: 5px;
-        font-size: 11px;
-        font-weight: 800;
-        text-transform: uppercase;
-        letter-spacing: .04em;
-        color: #5c6b61;
-    }
-    .qr-ultimos {
-        display: grid;
-        gap: 8px;
-        overflow: auto;
-        max-height: 320px;
-    }
-    .qr-ultimo-item {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        gap: 10px;
-        padding: 10px 12px;
-        border: 1px solid #e3ebe3;
-        border-radius: 12px;
-        background: #fff;
-    }
-    .qr-ultimo-info strong {
-        display: block;
+        padding-left: 20px;
+        color: #32415b;
         font-size: 14px;
-        color: #1a221c;
+        line-height: 1.65;
     }
-    .qr-ultimo-info span {
-        display: block;
-        margin-top: 2px;
-        font-size: 12px;
-        color: #5c6b61;
+    .qr-side li + li {
+        margin-top: 8px;
+    }
+    .qr-side .btn {
+        width: 100%;
+    }
+    .qr-side-acoes {
+        display: grid;
+        gap: 10px;
+        margin-top: auto;
     }
     @media (max-width: 960px) {
         .qr-layout {
@@ -220,83 +129,55 @@
         }
     }
     @media print {
-        nav, .no-print, .qr-side {
+        nav, .no-print, .qr-side, .qr-topo {
             display: none !important;
         }
         body { background: #fff !important; }
         main { padding: 0 !important; max-width: none !important; }
         .qr-layout { display: block !important; }
-        .qr-card { box-shadow: none !important; border: none !important; padding: 0 !important; }
-        .qr-card img { max-width: 520px !important; }
+        .qr-card { box-shadow: none !important; border: none !important; padding: 12px 0 !important; }
+        .qr-card img { max-width: 560px !important; }
     }
 </style>
 @endsection
 
 @section('content')
-@inject('presencaService', 'App\Support\PresencaService')
 <div class="qr-palco" id="qr-palco">
-    <div class="qr-topo">
+    <div class="qr-topo no-print">
         <div>
-            <h1>Presença via QR Code</h1>
-            <small>{{ $lista->filial?->nome ?: 'Academia' }} • {{ optional($lista->data)->format('d/m/Y') }} • {{ $lista->horarioTreino?->descricao ?: 'Todos os horários' }}</small>
+            <h1>QR Code fixo da unidade</h1>
+            <small>{{ $filial->nome }} • imprima e cole na parede</small>
         </div>
-        <div class="dashboard-actions no-print" style="margin-top:0">
+        <div class="dashboard-actions" style="margin-top:0">
             <button type="button" class="btn btn-secondary btn-sm" onclick="alternarTelaCheia()">Tela cheia</button>
-            <button type="button" class="btn btn-secondary btn-sm" onclick="window.print()">Imprimir QR</button>
-            <a href="{{ route('presencas.show', $lista) }}" class="btn btn-primary btn-sm">Voltar para a lista</a>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="window.print()">Imprimir pôster</button>
+            <a href="{{ route('presencas.index') }}" class="btn btn-primary btn-sm">Voltar para presenças</a>
         </div>
     </div>
 
-    @if($lista->estaFechada())
-        <div class="alert alert-danger" id="qr-aviso-fechada">
-            <strong>Lista fechada.</strong> O QR Code não aceita novos check-ins até que a lista seja reaberta.
-        </div>
-    @elseif(!$listaDeHoje)
-        <div class="alert alert-warning" style="background:#fff5e2;border-color:#f1dca8;color:#8a6418">
-            <strong>QR inativo hoje.</strong> Este QR Code é válido somente em {{ optional($lista->data)->format('d/m/Y') }} (hoje é {{ $presencaService->hoje()->format('d/m/Y') }}).
-        </div>
-    @endif
-
     <div class="qr-layout">
-        <div class="qr-card {{ ($lista->estaFechada() || !$listaDeHoje) ? 'is-inativo' : '' }}">
-            <div class="qr-card__unidade">{{ $lista->filial?->nome ?: 'Academia' }}</div>
-            <div class="qr-card__data">{{ optional($lista->data)->format('d/m/Y') }} • {{ $lista->horarioTreino?->descricao ?: 'Todos os horários' }}</div>
-            <img src="{{ $qrDataUri }}" alt="QR Code de presença de {{ $lista->filial?->nome }} em {{ optional($lista->data)->format('d/m/Y') }}">
+        <div class="qr-card">
+            <div class="qr-card__unidade">{{ $filial->nome }}</div>
+            <div class="qr-card__fixo">QR fixo • não muda por dia ou lista</div>
+            <img src="{{ $qrDataUri }}" alt="QR Code fixo de presença da unidade {{ $filial->nome }}">
             <div class="qr-card__instrucao">Aponte a câmera do celular para confirmar sua presença</div>
             <div class="qr-card__url">{{ $urlQr }}</div>
         </div>
 
-        <div class="qr-side">
-            <div class="qr-live-header">
-                <h2>Presenças confirmadas</h2>
-                <span class="qr-live-dot">Ao vivo</span>
-            </div>
-
-            <div class="qr-numero-grande">
-                <strong id="qr-presentes">{{ $resumo['presentes'] }}</strong>
-                <span>presenças confirmadas • <span id="qr-confirmados">{{ $resumo['confirmados_esperados'] }}</span> de <span id="qr-esperados">{{ $resumo['esperados'] }}</span> esperados</span>
-            </div>
-
-            <div class="qr-mini-stats">
-                <div class="qr-mini-stat">
-                    <strong id="qr-faltantes">{{ $resumo['faltantes'] }}</strong>
-                    <span>Faltantes</span>
-                </div>
-                <div class="qr-mini-stat">
-                    <strong id="qr-visitantes">{{ $resumo['visitantes'] }}</strong>
-                    <span>Visitantes</span>
-                </div>
-                <div class="qr-mini-stat">
-                    <strong id="qr-fora-horario">{{ $resumo['fora_horario'] }}</strong>
-                    <span>Fora do horário</span>
-                </div>
-            </div>
-
-            <div>
-                <h3 style="margin:0 0 10px;font-size:15px">Últimos check-ins</h3>
-                <div class="qr-ultimos" id="qr-ultimos">
-                    @include('presencas.partials.ultimos', ['ultimos' => $resumo['ultimos']])
-                </div>
+        <div class="qr-side no-print">
+            <h2>Como funciona</h2>
+            <ul>
+                <li>Este é o QR Code padrão da unidade <strong>{{ $filial->nome }}</strong>. Imprima e deixe disponível na academia — ele permanece o mesmo em todos os dias e listas.</li>
+                <li>O aluno escaneia com a câmera do celular, entra na conta de aluno e confirma a presença.</li>
+                <li>A presença entra automaticamente na lista de hoje da unidade (no horário do aluno) ou na lista aberta para hoje.</li>
+                <li>Só gere um novo QR se precisar invalidar o QR impresso anterior.</li>
+            </ul>
+            <div class="qr-side-acoes">
+                <form method="POST" action="{{ route('presencas.unidade.regenerar-qr', $filial) }}" onsubmit="return confirm('Gerar um novo QR para {{ addslashes($filial->nome) }}? O QR já impresso na parede deixará de funcionar.')" style="margin:0">
+                    @csrf
+                    <button type="submit" class="btn btn-outline-danger">Gerar novo QR (opcional)</button>
+                </form>
+                <a href="{{ route('presencas.index') }}" class="btn btn-secondary">Voltar para as listas</a>
             </div>
         </div>
     </div>
@@ -308,61 +189,12 @@
     function alternarTelaCheia() {
         const palco = document.getElementById('qr-palco');
         if (!document.fullscreenElement) {
-            (palco.requestFullscreen ? palco.requestFullscreen() : Promise.reject()).catch(function () {});
-        } else {
+            if (palco.requestFullscreen) {
+                palco.requestFullscreen().catch(function () {});
+            }
+        } else if (document.exitFullscreen) {
             document.exitFullscreen();
         }
     }
-
-    (function () {
-        const url = @json(route('presencas.resumo', $lista));
-        let failing = false;
-
-        function setText(id, value) {
-            const el = document.getElementById(id);
-            if (el && value !== undefined && value !== null) {
-                el.textContent = value;
-            }
-        }
-
-        async function atualizar() {
-            if (document.hidden) {
-                return;
-            }
-            try {
-                const resp = await fetch(url, {
-                    headers: {'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest'},
-                    credentials: 'same-origin'
-                });
-                if (!resp.ok) {
-                    return;
-                }
-                const data = await resp.json();
-                failing = false;
-                setText('qr-presentes', data.presentes);
-                setText('qr-confirmados', data.confirmados_esperados);
-                setText('qr-esperados', data.esperados);
-                setText('qr-faltantes', data.faltantes);
-                setText('qr-visitantes', data.visitantes);
-                setText('qr-fora-horario', data.fora_horario);
-                const box = document.getElementById('qr-ultimos');
-                if (box && typeof data.html === 'string') {
-                    box.innerHTML = data.html;
-                }
-                if (data.fechada && !document.getElementById('qr-aviso-fechada')) {
-                    window.location.reload();
-                }
-            } catch (e) {
-                failing = true;
-            }
-        }
-
-        setInterval(atualizar, 8000);
-        document.addEventListener('visibilitychange', function () {
-            if (!document.hidden) {
-                atualizar();
-            }
-        });
-    })();
 </script>
 @endsection

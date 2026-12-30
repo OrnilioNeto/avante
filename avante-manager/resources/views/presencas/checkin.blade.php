@@ -79,30 +79,40 @@
 <div class="checkin-wrap">
     <div class="card checkin-card">
         <div class="card-body">
-            @if($staff)
-                <span class="page-eyebrow">Confirmação de presença</span>
-                <div class="checkin-unidade">{{ $lista->filial?->nome ?: 'Academia' }}</div>
-                <p class="checkin-data">{{ optional($lista->data)->format('d/m/Y') }} • {{ $lista->horarioTreino?->descricao ?: 'Todos os horários' }}</p>
+            <span class="page-eyebrow">
+                {{ $tipo === 'unidade' ? 'Presença via QR fixo da unidade' : 'Confirmação de presença' }}
+            </span>
+            <div class="checkin-unidade">{{ $unidade_nome }}</div>
+            <p class="checkin-data">
+                {{ $data_label }}@if(!empty($horario_label)) • {{ $horario_label }}@endif
+            </p>
 
+            @if($staff)
                 <div class="checkin-box is-info">
                     <strong>Este QR Code é para os alunos confirmarem presença.</strong>
-                    Entre com a conta de aluno para confirmar. Se você é professor, acompanhe os check-ins pela lista de presença.
+                    @if($tipo === 'unidade')
+                        Este é o QR Code fixo da unidade. Cada aluno entra com a própria conta e confirma a presença,
+                        que cai automaticamente na lista de hoje.
+                    @else
+                        Entre com a conta de aluno para confirmar. Se você é professor, acompanhe os check-ins pela lista de presença.
+                    @endif
                 </div>
 
                 <div class="checkin-acoes">
                     @if($podeGerenciar)
-                        <a href="{{ route('presencas.show', $lista) }}" class="btn btn-primary btn-lg">Abrir lista de presença</a>
-                        <a href="{{ route('presencas.qr.exibir', $lista) }}" class="btn btn-secondary">Exibir QR Code em tela cheia</a>
+                        @if($tipo === 'unidade')
+                            <a href="{{ route('presencas.unidade.qr', $filial) }}" class="btn btn-primary btn-lg">Abrir pôster / Imprimir QR</a>
+                            <a href="{{ route('presencas.index') }}" class="btn btn-secondary">Ver listas de presença</a>
+                        @else
+                            <a href="{{ route('presencas.show', $lista) }}" class="btn btn-primary btn-lg">Abrir lista de presença</a>
+                            <a href="{{ route('presencas.unidade.qr', $lista->filial) }}" class="btn btn-secondary">Abrir pôster / Imprimir QR</a>
+                        @endif
                     @else
                         <a href="{{ route('dashboard') }}" class="btn btn-primary">Ir para o painel</a>
                     @endif
                 </div>
                 <p class="checkin-hint">Para testar como aluno, saia e entre com o CPF e a senha de um aluno.</p>
             @else
-                <span class="page-eyebrow">Confirmação de presença</span>
-                <div class="checkin-unidade">{{ $lista->filial?->nome ?: 'Academia' }}</div>
-                <p class="checkin-data">{{ optional($lista->data)->format('d/m/Y') }} • {{ $lista->horarioTreino?->descricao ?: 'Todos os horários' }}</p>
-
                 @if($erro)
                     <div class="checkin-box is-error">
                         <strong>Não foi possível confirmar a presença</strong>
@@ -131,19 +141,23 @@
                         <div class="checkin-box">
                             <strong>Olá, {{ $aluno->nome }}!</strong>
                             Sua unidade de cadastro é <strong style="display:inline">{{ $aluno->filial?->nome ?: 'não informada' }}</strong>.
-                            Confirme abaixo para registrar sua presença nesta lista.
+                            @if($tipo === 'unidade')
+                                Confirme abaixo para registrar sua presença na lista de hoje da unidade {{ $unidade_nome }}.
+                            @else
+                                Confirme abaixo para registrar sua presença nesta lista.
+                            @endif
                         </div>
 
                         @if($cruzada)
                             <div class="checkin-box is-info">
                                 <strong>Você está treinando em outra unidade</strong>
-                                Sua presença será registrada na lista da unidade <strong style="display:inline">{{ $lista->filial?->nome }}</strong>
+                                Sua presença será registrada na lista da unidade <strong style="display:inline">{{ $unidade_nome }}</strong>
                                 e também na sua lista da unidade <strong style="display:inline">{{ $aluno->filial?->nome }}</strong>,
-                                com a observação de que neste dia você treinou na unidade {{ $lista->filial?->nome }}.
+                                com a observação de que neste dia você treinou na unidade {{ $unidade_nome }}.
                             </div>
                         @endif
 
-                        <form method="POST" action="{{ route('presencas.qr.confirmar', ['token' => $lista->token]) }}" class="checkin-acoes">
+                        <form method="POST" action="{{ route('presencas.qr.confirmar', ['token' => $token]) }}" class="checkin-acoes">
                             @csrf
                             <button type="submit" class="btn btn-primary btn-lg">Confirmar presença</button>
                             <a href="{{ route('alunos.show', $aluno) }}" class="btn btn-secondary">Agora não, voltar para minha página</a>

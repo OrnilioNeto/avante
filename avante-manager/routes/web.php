@@ -56,16 +56,15 @@ Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard
 // Relatórios
 Route::get('/relatorio-alunos/atrasados', [RelatorioAlunosController::class, 'atrasados'])->name('relatorio.alunos.atrasados')->middleware('auth');
 
-// Presenças (listas, QR Code e marcação manual pelo professor)
+// Presenças (listas, QR Code fixo da unidade e marcação manual pelo professor)
 Route::middleware('auth')->group(function () {
     Route::get('/presencas', [PresencaController::class, 'index'])->name('presencas.index');
     Route::post('/presencas', [PresencaController::class, 'store'])->name('presencas.store');
+    Route::get('/presencas/unidade/{filial}/qr', [PresencaController::class, 'qrUnidade'])->name('presencas.unidade.qr');
+    Route::post('/presencas/unidade/{filial}/regenerar-qr', [PresencaController::class, 'regenerarQrUnidade'])->name('presencas.unidade.regenerar-qr');
     Route::get('/presencas/{lista}', [PresencaController::class, 'show'])->name('presencas.show');
-    Route::get('/presencas/{lista}/qr', [PresencaController::class, 'qr'])->name('presencas.qr.exibir');
-    Route::get('/presencas/{lista}/resumo', [PresencaController::class, 'resumo'])->name('presencas.resumo');
     Route::post('/presencas/{lista}/fechar', [PresencaController::class, 'fechar'])->name('presencas.fechar');
     Route::post('/presencas/{lista}/reabrir', [PresencaController::class, 'reabrir'])->name('presencas.reabrir');
-    Route::post('/presencas/{lista}/regenerar-qr', [PresencaController::class, 'regenerarQr'])->name('presencas.regenerar-qr');
     Route::post('/presencas/{lista}/alunos/{alunoId}/toggle', [PresencaController::class, 'toggleManual'])->name('presencas.toggle');
     Route::get('/minha-presenca', [PresencaController::class, 'minhaPresenca'])->name('presencas.minha');
 });
