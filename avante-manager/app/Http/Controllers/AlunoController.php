@@ -57,6 +57,22 @@ class AlunoController extends Controller
             ->take(6)
             ->values();
 
+        $presencaService = app(\App\Support\PresencaService::class);
+        $alunoViewOnly = (bool) $user?->isAluno();
+        $presencaHoje = collect();
+        $presencaHistorico = $presencaService->historicoAluno($aluno, $alunoViewOnly ? 15 : 20);
+        $presencasParcialHtml = null;
+        $presencaChave = null;
+
+        if ($alunoViewOnly) {
+            $presencaHoje = $presencaService->historicoAluno($aluno, 5, true);
+            $presencasParcialHtml = view('alunos.partials.presencas-aluno', [
+                'presencaHoje' => $presencaHoje,
+                'presencaHistorico' => $presencaHistorico,
+            ])->render();
+            $presencaChave = md5($presencasParcialHtml);
+        }
+
         return view('alunos.show', compact(
             'aluno',
             'proximaGraduacao',
@@ -69,7 +85,12 @@ class AlunoController extends Controller
             'grausEspeciaisPorCriterio',
             'criteriosDisponiveis',
             'elegivelGraduacaoEspecial',
-            'listrasEspeciais'
+            'listrasEspeciais',
+            'presencaHoje',
+            'presencaHistorico',
+            'presencasParcialHtml',
+            'presencaChave',
+            'alunoViewOnly'
         ));
     }
 

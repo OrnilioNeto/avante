@@ -571,6 +571,44 @@
             font-size: 14px;
         }
     }
+    .presenca-hoje {
+        display: flex;
+        gap: 14px;
+        align-items: flex-start;
+        padding: 16px 18px;
+        border-radius: 16px;
+        border: 1px solid #dde5dc;
+        background: linear-gradient(180deg, #ffffff 0%, #f8faf7 100%);
+    }
+    .presenca-hoje.is-confirmada {
+        border-color: #bfe5c5;
+        background: linear-gradient(180deg, #effaf1 0%, #e3f5e7 100%);
+    }
+    .presenca-hoje__icone {
+        font-size: 26px;
+        line-height: 1;
+        flex-shrink: 0;
+    }
+    .presenca-hoje__linha {
+        font-size: 13.5px;
+        color: #32415b;
+        margin-top: 4px;
+        line-height: 1.5;
+    }
+    .presenca-hoje strong {
+        color: #1a221c;
+    }
+    #presencas {
+        scroll-margin-top: 96px;
+    }
+    #minha-presenca-container.presenca-flash {
+        animation: presencaPulse .9s ease;
+        border-radius: 16px;
+    }
+    @keyframes presencaPulse {
+        0% { box-shadow: 0 0 0 0 rgba(47,107,50,.35); }
+        100% { box-shadow: 0 0 0 14px rgba(47,107,50,0); }
+    }
 </style>
 @endsection
 
@@ -695,6 +733,10 @@
         </div>
     @endif
 
+    @if(session('presenca_sucesso'))
+        <div class="alert alert-success" style="margin-bottom:18px">✅ {{ session('presenca_sucesso') }}</div>
+    @endif
+
     <div class="aluno-card-grid">
         <div class="aluno-card aluno-card-main aluno-card-status-{{ $statusMensalidade['class'] }}">
             <span class="aluno-card-title">💰 Mensalidade</span>
@@ -724,6 +766,69 @@
                 <div style="font-size: 13px; margin-bottom: 8px;"><strong>Horário:</strong> {{ $aluno->horarioTreino?->descricao ?: '-' }}</div>
                 <div style="font-size: 13px;"><strong>Modalidades:</strong> {{ implode(', ', $aluno->modalidades ?? []) ?: '-' }}</div>
             </div>
+        </div>
+    </div>
+
+    @inject('presencaService', 'App\Support\PresencaService')
+    <div class="card mb-4" id="presencas">
+        <div class="card-header" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+            <span>Presenças</span>
+            @if($alunoViewOnly)
+                <span class="badge badge-success">Atualiza automaticamente</span>
+            @endif
+        </div>
+        <div class="card-body">
+            @if($alunoViewOnly)
+                <p class="text-muted" style="margin:0 0 14px;font-size:13px">
+                    Escaneie o QR Code exibido pelo professor na academia para confirmar sua presença.
+                    Esta página pode ficar aberta: a confirmação aparece aqui automaticamente.
+                </p>
+                <div id="minha-presenca-container" data-chave="{{ $presencaChave }}" data-status-url="{{ route('presencas.minha') }}">
+                    {!! $presencasParcialHtml !!}
+                </div>
+            @else
+                @if($presencaHistorico->isNotEmpty())
+                    <div class="table-responsive">
+                        <table class="table table-sm align-middle mb-0">
+                            <thead>
+                            <tr>
+                                <th>Data</th>
+                                <th>Unidade</th>
+                                <th>Horário</th>
+                                <th>Registrado</th>
+                                <th>Origem</th>
+                                <th>Registrado por</th>
+                                <th>Observação</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            @foreach($presencaHistorico as $presenca)
+                                <tr>
+                                    <td style="white-space:nowrap">{{ optional($presenca['data'])->format('d/m/Y') ?: '-' }}</td>
+                                    <td>
+                                        <strong>{{ $presenca['unidade_treino'] }}</strong>
+                                        @if($presenca['outra_unidade'])
+                                            <div style="margin-top:4px"><span class="badge badge-warning">Fora da unidade</span></div>
+                                        @endif
+                                    </td>
+                                    <td>{{ $presenca['horario'] }}</td>
+                                    <td style="white-space:nowrap">{{ $presencaService->formatarDataHoraLocal($presenca['registrado_em']) }}</td>
+                                    <td>
+                                        <span class="badge {{ $presenca['origem'] === 'manual' ? 'badge-neutral' : 'badge-success' }}">
+                                            {{ $presenca['origem'] === 'manual' ? 'Manual' : 'QR Code' }}
+                                        </span>
+                                    </td>
+                                    <td>{{ $presenca['registrado_por'] ?: '-' }}</td>
+                                    <td>{{ $presenca['observacao'] ?: '-' }}</td>
+                                </tr>
+                            @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                @else
+                    <p class="text-muted" style="margin:0">Nenhuma presença registrada ainda.</p>
+                @endif
+            @endif
         </div>
     </div>
 
@@ -1122,4 +1227,51 @@
     </div>
 @endif
 </div>
+@endsection
+
+@section('page_scripts')
+@if(auth()->user()?->isAluno())
+<script>
+    (function () {
+        const box = document.getElementById('minha-presenca-container');
+        if (!box) {
+            return;
+        }
+        const url = box.dataset.statusUrl;
+        let lastKey = box.dataset.chave || '';
+        let busy = false;
+
+        function atualizar() {
+            if (document.hidden || busy) {
+                return;
+            }
+            busy = true;
+            fetch(url, {
+                headers: {'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest'},
+                credentials: 'same-origin'
+            })
+                .then(function (resp) { return resp.ok ? resp.json() : null; })
+                .then(function (data) {
+                    busy = false;
+                    if (!data || !data.chave || data.chave === lastKey) {
+                        return;
+                    }
+                    lastKey = data.chave;
+                    box.innerHTML = data.html;
+                    box.classList.remove('presenca-flash');
+                    void box.offsetWidth;
+                    box.classList.add('presenca-flash');
+                })
+                .catch(function () { busy = false; });
+        }
+
+        setInterval(atualizar, 10000);
+        document.addEventListener('visibilitychange', function () {
+            if (!document.hidden) {
+                atualizar();
+            }
+        });
+    })();
+</script>
+@endif
 @endsection

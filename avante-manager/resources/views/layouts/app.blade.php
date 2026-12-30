@@ -182,6 +182,7 @@
                     <a href="{{ route('professors.index') }}" class="{{ request()->routeIs('professors.*') ? 'active' : '' }}">Professores</a>
                 @endif
                 @if(auth()->user()->isAdmin() || auth()->user()->isProfessor())
+                    <a href="{{ route('presencas.index') }}" class="{{ request()->routeIs('presencas.*') ? 'active' : '' }}">Presenças</a>
                     <a href="{{ route('convites.index') }}" class="{{ request()->routeIs('convites.*') ? 'active' : '' }}">Convites</a>
                     <a href="{{ route('alunos.index') }}" class="{{ request()->routeIs('alunos.*') ? 'active' : '' }}">Alunos</a>
                 @endif

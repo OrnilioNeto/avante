@@ -100,6 +100,46 @@ class User extends Authenticatable
             return null;
         }
 
+        /**
+         * IDs das unidades que o usuário pode gerenciar.
+         * Admin: todas as unidades. Professor: unidade principal + unidades sob responsabilidade.
+         *
+         * @return array<int, int>
+         */
+        public function filiaisPermitidasIds(): array
+        {
+            if ($this->isAdmin()) {
+                return Filial::query()->pluck('id')->map(fn ($id) => (int) $id)->all();
+            }
+
+            if (!$this->isProfessor()) {
+                return [];
+            }
+
+            $ids = collect();
+            if ($this->filial_id) {
+                $ids->push((int) $this->filial_id);
+            }
+            $ids = $ids->merge(
+                $this->filiaisResponsaveis()->pluck('filials.id')->map(fn ($id) => (int) $id)
+            );
+
+            return $ids->filter()->unique()->values()->all();
+        }
+
+        public function podeGerenciarFilial(int $filialId): bool
+        {
+            if ($this->isAdmin()) {
+                return Filial::query()->whereKey($filialId)->exists();
+            }
+
+            if (!$this->isProfessor()) {
+                return false;
+            }
+
+            return in_array($filialId, $this->filiaisPermitidasIds(), true);
+        }
+
         public function unidadeNomes(): string
         {
             if ($this->isProfessor()) {

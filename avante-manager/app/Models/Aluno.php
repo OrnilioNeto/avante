@@ -79,6 +79,11 @@ class Aluno extends Model
         return $this->hasMany(AlunoGrauEspecial::class)->orderByDesc('concedido_em')->orderByDesc('id');
     }
 
+    public function presencas()
+    {
+        return $this->hasMany(Presenca::class)->orderByDesc('registrado_em')->orderByDesc('id');
+    }
+
     public function elegivelGraduacaoEspecial(): bool
     {
         $faixa = GraduacaoFaixas::normalizar($this->faixa);

@@ -14,7 +14,8 @@ class Authenticate
     public function handle(Request $request, Closure $next): Response
     {
         if (!auth()->check()) {
-            return redirect()->route('login');
+            // Mantém a URL pretendida (ex.: link do QR Code) para redirecionar após o login.
+            return redirect()->guest(route('login'));
         }
 
         return $next($request);

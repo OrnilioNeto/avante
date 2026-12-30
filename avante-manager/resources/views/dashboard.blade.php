@@ -41,6 +41,7 @@
                 @endif
                 <div class="dashboard-actions">
                     <a href="{{ route('alunos.index') }}" class="primary">Abrir alunos</a>
+                    <a href="{{ route('presencas.index') }}" class="secondary">Listas de presença</a>
                     <a href="{{ route('convites.index') }}" class="secondary">Gerenciar convites</a>
                     @if(auth()->user()?->isAdmin())
                         <a href="{{ route('parametros.index') }}" class="secondary">Ver parâmetros</a>
@@ -236,6 +237,7 @@
                 <div class="card-body">
                     <div class="dashboard-actions" style="margin-top:0">
                         <a href="{{ route('alunos.index') }}" class="primary" style="width:100%">Ir para alunos</a>
+                        <a href="{{ route('presencas.index') }}" class="secondary" style="width:100%;color:#1a221c;border-color:#dde5dc;background:#fff">Listas de presença</a>
                         <a href="{{ route('convites.index') }}" class="secondary" style="width:100%;color:#1a221c;border-color:#dde5dc;background:#fff">Abrir convites</a>
                         @if(auth()->user()?->isAdmin())
                             <a href="{{ route('filials.index') }}" class="secondary" style="width:100%;color:#1a221c;border-color:#dde5dc;background:#fff">Gerenciar filiais</a>
