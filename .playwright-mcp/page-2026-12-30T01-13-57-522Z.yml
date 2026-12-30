@@ -1,0 +1,22 @@
+- main [ref=f16e2]:
+  - generic [ref=f16e3]:
+    - generic [ref=f16e5]:
+      - generic [ref=f16e6]: Avante Brazilian Jiu Jitsu
+      - heading "Disciplina no tatame. Controle na gestão." [level=1] [ref=f16e7]
+      - paragraph [ref=f16e8]: Gerencie alunos, professores e filiais com a mesma organização e consistência que define a Avante dentro e fora do treino.
+    - generic [ref=f16e10]:
+      - generic [ref=f16e11]:
+        - img "Avante" [ref=f16e12]
+        - heading "Avante" [level=2] [ref=f16e13]
+        - paragraph [ref=f16e14]: Sistema de Gestão Multi-Filial
+      - generic [ref=f16e15]:
+        - generic [ref=f16e16]:
+          - generic [ref=f16e17]: CPF do aluno ou do responsável
+          - textbox "Digite o CPF" [ref=f16e18]
+        - generic [ref=f16e19]:
+          - generic [ref=f16e20]: Senha
+          - textbox [ref=f16e21]
+        - button "Entrar" [ref=f16e22] [cursor=pointer]
+      - generic [ref=f16e23]:
+        - paragraph [ref=f16e24]: Use o CPF cadastrado no aluno. Quando o aluno não tiver CPF próprio, o acesso será pelo CPF do responsável.
+        - paragraph [ref=f16e25]: A senha é a que foi criada no cadastro.

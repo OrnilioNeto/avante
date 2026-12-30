@@ -64,6 +64,17 @@ class AlunoController extends Controller
         $presencasParcialHtml = null;
         $presencaChave = null;
 
+        $hojeGaleria = $presencaService->hoje()->toDateString();
+        $galeriaFotos = $aluno->filial_id
+            ? \App\Models\GaleriaFoto::query()
+                ->with(['filial', 'enviadoPor'])
+                ->where('filial_id', $aluno->filial_id)
+                ->orderByDesc('data')
+                ->orderByDesc('id')
+                ->limit(80)
+                ->get()
+            : collect();
+
         if ($alunoViewOnly) {
             $presencaHoje = $presencaService->historicoAluno($aluno, 5, true);
             $presencasParcialHtml = view('alunos.partials.presencas-aluno', [
@@ -90,7 +101,9 @@ class AlunoController extends Controller
             'presencaHistorico',
             'presencasParcialHtml',
             'presencaChave',
-            'alunoViewOnly'
+            'alunoViewOnly',
+            'galeriaFotos',
+            'hojeGaleria'
         ));
     }
 

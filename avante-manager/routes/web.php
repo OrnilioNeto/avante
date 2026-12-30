@@ -15,6 +15,7 @@ use App\Http\Controllers\GraduacaoEspecialController;
 use App\Http\Controllers\RelatorioAlunosController;
 use App\Http\Controllers\PresencaController;
 use App\Http\Controllers\PresencaCheckinController;
+use App\Http\Controllers\GaleriaController;
 
 // Auth routes with rate limiting (prevent brute force attacks)
 Route::get('login', [LoginController::class, 'showLoginForm'])->name('login');
@@ -73,4 +74,12 @@ Route::middleware('auth')->group(function () {
 Route::middleware(['auth', 'throttle:60,1'])->group(function () {
     Route::get('/presenca/{token}', [PresencaCheckinController::class, 'show'])->name('presencas.qr');
     Route::post('/presenca/{token}', [PresencaCheckinController::class, 'confirmar'])->name('presencas.qr.confirmar');
+});
+
+// Galeria de fotos dos treinos
+Route::middleware('auth')->group(function () {
+    Route::get('/galeria', [GaleriaController::class, 'index'])->name('galeria.index');
+    Route::post('/galeria', [GaleriaController::class, 'store'])->name('galeria.store');
+    Route::get('/galeria/foto/{foto}', [GaleriaController::class, 'foto'])->name('galeria.foto');
+    Route::delete('/galeria/{foto}', [GaleriaController::class, 'destroy'])->name('galeria.destroy');
 });

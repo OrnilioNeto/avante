@@ -124,6 +124,7 @@
                 </p>
                 <div class="dashboard-actions no-print">
                     <a href="{{ route('presencas.unidade.qr', $lista->filial) }}" class="primary">Abrir pôster / Imprimir QR</a>
+                    <a href="{{ route('galeria.index', ['filial_id' => $lista->filial_id, 'data' => optional($lista->data)->format('Y-m-d')]) }}" class="secondary">Fotos do treino</a>
                     <a href="{{ route('presencas.index') }}" class="secondary">Voltar para listas</a>
                 </div>
             </div>
