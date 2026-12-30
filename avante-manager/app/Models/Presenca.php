@@ -16,12 +16,15 @@ class Presenca extends Model
         'unidade_treino_id',
         'origem',
         'registrado_por_user_id',
+        'galeria_foto_id',
+        'reconhecimento_distancia',
         'registrado_em',
         'observacao',
     ];
 
     protected $casts = [
         'registrado_em' => 'datetime',
+        'reconhecimento_distancia' => 'float',
     ];
 
     public function listaPresenca()
@@ -51,5 +54,10 @@ class Presenca extends Model
     public function registradoPor()
     {
         return $this->belongsTo(User::class, 'registrado_por_user_id');
+    }
+
+    public function galeriaFoto()
+    {
+        return $this->belongsTo(GaleriaFoto::class, 'galeria_foto_id');
     }
 }

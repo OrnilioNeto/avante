@@ -1083,6 +1083,83 @@
     </div>
     @endif
 
+    @php
+        $podeGerenciarFace = auth()->user()?->isAdmin() || auth()->user()?->isProfessor();
+        $temFaceAtiva = $alunoFace && $alunoFace->ativo && $alunoFace->consentimento_aceito_em;
+    @endphp
+    @if($podeGerenciarFace || ($alunoViewOnly && $temFaceAtiva))
+    <div class="card mb-4" id="reconhecimento-facial">
+        <div class="card-header" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+            <span>Reconhecimento facial</span>
+            @if($temFaceAtiva)
+                <span class="badge badge-success">Ativo</span>
+            @else
+                <span class="badge badge-neutral">Sem cadastro</span>
+            @endif
+        </div>
+        <div class="card-body">
+            @if($podeGerenciarFace)
+                <p class="text-muted" style="margin:0 0 16px;font-size:13px;line-height:1.55">
+                    Cadastre uma foto frontal e nítida do aluno para que o sistema reconheça o rosto nas fotos dos treinos e marque a presença automaticamente.
+                    O processamento do rosto acontece no navegador; a imagem fica salva apenas para essa finalidade.
+                    O aluno pode continuar usando QR/manual e pode solicitar a remoção dos dados faciais a qualquer momento.
+                </p>
+
+                @if($temFaceAtiva)
+                    <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:18px;padding:14px;border:1px solid #dde5dc;border-radius:16px;background:linear-gradient(180deg,#ffffff 0%,#f8faf7 100%)">
+                        @if($alunoFace->foto_arquivo)
+                            <img src="{{ route('alunos.face.foto', $aluno) }}" alt="Foto de referência de {{ $aluno->nome }}" style="width:84px;height:84px;border-radius:16px;object-fit:cover;border:2px solid #dde5dc;flex-shrink:0">
+                        @endif
+                        <div style="min-width:0;flex:1">
+                            <strong style="display:block;color:#1a221c">Cadastro facial ativo</strong>
+                            <div style="font-size:12.5px;color:#5c6b61;line-height:1.5;margin-top:4px">
+                                Consentimento registrado em {{ optional($alunoFace->consentimento_aceito_em)->format('d/m/Y H:i') ?: '-' }}
+                                @if($alunoFace->registradoPor)
+                                    por {{ $alunoFace->registradoPor->name }}
+                                @endif
+                            </div>
+                        </div>
+                        <form method="POST" action="{{ route('alunos.face.destroy', $aluno) }}" onsubmit="return confirm('Remover os dados faciais de {{ addslashes($aluno->nome) }}? Ele deixará de ser reconhecido automaticamente nas fotos.')" style="margin:0">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" class="btn btn-outline-danger btn-sm">Remover dados faciais</button>
+                        </form>
+                    </div>
+                @endif
+
+                <form method="POST" action="{{ route('alunos.face.store', $aluno) }}" enctype="multipart/form-data" id="reconhecimento-face-form" style="display:grid;gap:14px">
+                    @csrf
+                    <input type="hidden" name="descriptor" id="reconhecimento-face-descriptor" value="">
+                    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;align-items:end">
+                        <div>
+                            <label class="form-label" for="reconhecimento-face-foto">{{ $temFaceAtiva ? 'Substituir foto de referência' : 'Foto de referência' }}</label>
+                            <input type="file" name="foto" id="reconhecimento-face-foto" accept="image/jpeg,image/png,image/webp" capture="user" required>
+                            <small class="text-muted" style="display:block;margin-top:6px;font-size:12px">Foto frontal, nítida, com apenas o aluno.</small>
+                        </div>
+                        <div>
+                            <button type="submit" class="btn btn-primary" id="reconhecimento-face-submit" style="width:100%">Salvar foto de reconhecimento</button>
+                        </div>
+                    </div>
+                    <label style="display:flex;gap:10px;align-items:flex-start;font-size:13px;color:#32415b;line-height:1.5;cursor:pointer">
+                        <input type="checkbox" name="consentimento" value="1" required style="margin-top:2px;flex-shrink:0">
+                        <span>Confirmo que o aluno (ou o responsável, se menor de idade) autorizou o uso da foto para reconhecimento facial de presença, ciente de que pode solicitar a remoção a qualquer momento.</span>
+                    </label>
+                    <div id="reconhecimento-face-status" class="text-muted" style="font-size:12.5px;font-weight:700" aria-live="polite"></div>
+                </form>
+            @else
+                <p class="text-muted" style="margin:0 0 14px;font-size:13px;line-height:1.55">
+                    Seus dados de reconhecimento facial estão cadastrados para marcar presença automaticamente nas fotos dos treinos.
+                </p>
+                <form method="POST" action="{{ route('alunos.face.destroy', $aluno) }}" onsubmit="return confirm('Remover seus dados de reconhecimento facial?')" style="margin:0">
+                    @csrf
+                    @method('DELETE')
+                    <button type="submit" class="btn btn-outline-danger btn-sm">Remover meus dados faciais</button>
+                </form>
+            @endif
+        </div>
+    </div>
+    @endif
+
 
     @if($aluno->filial_id)
     <div class="card mb-4" id="professores-unidade">
@@ -1624,4 +1701,80 @@
         aplicarFiltro();
     })();
 </script>
+@if(auth()->user()?->isAdmin() || auth()->user()?->isProfessor())
+<script src="{{ asset('js/reconhecimento-facial.js') }}"></script>
+<script>
+    (function () {
+        const form = document.getElementById('reconhecimento-face-form');
+        if (!form) {
+            return;
+        }
+        const input = document.getElementById('reconhecimento-face-foto');
+        const hidden = document.getElementById('reconhecimento-face-descriptor');
+        const status = document.getElementById('reconhecimento-face-status');
+        const btn = document.getElementById('reconhecimento-face-submit');
+        let enviando = false;
+
+        if (input) {
+            input.addEventListener('change', function () {
+                if (hidden) {
+                    hidden.value = '';
+                }
+                if (status) {
+                    status.textContent = input.files && input.files[0]
+                        ? 'Foto selecionada. O rosto será analisado ao salvar.'
+                        : '';
+                }
+            });
+        }
+
+        form.addEventListener('submit', async function (ev) {
+            if (enviando) {
+                ev.preventDefault();
+                return;
+            }
+            if (!input || !input.files || !input.files[0]) {
+                return;
+            }
+            if (!window.AvanteFace) {
+                ev.preventDefault();
+                if (status) {
+                    status.textContent = 'Biblioteca de reconhecimento indisponível. Recarregue a página e tente novamente.';
+                }
+                return;
+            }
+            ev.preventDefault();
+            enviando = true;
+            if (btn) {
+                btn.disabled = true;
+            }
+            if (status) {
+                status.textContent = 'Carregando reconhecimento facial...';
+            }
+            try {
+                const descritores = await window.AvanteFace.detectarDescritores(input.files[0]);
+                if (!descritores || descritores.length === 0) {
+                    throw new Error('Nenhum rosto detectado. Use uma foto nítida e frontal do aluno.');
+                }
+                if (descritores.length > 1) {
+                    throw new Error('Mais de um rosto detectado. Envie uma foto apenas do aluno.');
+                }
+                hidden.value = JSON.stringify(descritores[0]);
+                if (status) {
+                    status.textContent = 'Rosto encontrado. Salvando...';
+                }
+                form.submit();
+            } catch (e) {
+                enviando = false;
+                if (btn) {
+                    btn.disabled = false;
+                }
+                if (status) {
+                    status.textContent = e && e.message ? e.message : 'Não foi possível analisar a foto. Tente novamente.';
+                }
+            }
+        });
+    })();
+</script>
+@endif
 @endsection

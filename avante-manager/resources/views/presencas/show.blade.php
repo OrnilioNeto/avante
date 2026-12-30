@@ -257,7 +257,7 @@
         </div>
         <div class="card-body">
             <p class="text-muted no-print" style="margin:0 0 14px;font-size:13px">
-                Use <strong>Marcar OK</strong> para os alunos que não conseguiram escanear o QR Code. Presenças confirmadas por QR aparecem com origem <strong>QR Code</strong>; marcações manuais com origem <strong>Manual</strong>.
+                Use <strong>Marcar OK</strong> para os alunos que não conseguiram escanear o QR Code. Presenças confirmadas por QR aparecem com origem <strong>QR Code</strong>; marcações manuais com origem <strong>Manual</strong>; presenças reconhecidas em fotos do treino aparecem com origem <strong>Foto</strong>.
             </p>
             <div class="table-responsive">
                 <table class="table table-sm align-middle presenca-lista-table">
@@ -312,11 +312,19 @@
                             </td>
                             <td>
                                 @if($linha['presente'])
-                                    <span class="badge {{ $linha['origem'] === 'manual' ? 'badge-neutral' : 'badge-success' }}">
-                                        {{ $linha['origem'] === 'manual' ? 'Manual' : 'QR Code' }}
-                                    </span>
-                                    @if($linha['origem'] === 'manual' && $linha['registrado_por'])
+                                    @php
+                                        $origemPresenca = $linha['origem'] ?? 'qr';
+                                        $origemLabel = $origemPresenca === 'manual' ? 'Manual' : ($origemPresenca === 'facial' ? 'Foto' : 'QR Code');
+                                        $origemBadge = $origemPresenca === 'manual' ? 'badge-neutral' : ($origemPresenca === 'facial' ? 'badge-warning' : 'badge-success');
+                                    @endphp
+                                    <span class="badge {{ $origemBadge }}">{{ $origemLabel }}</span>
+                                    @if(in_array($origemPresenca, ['manual', 'facial'], true) && !empty($linha['registrado_por']))
                                         <div style="font-size:11.5px;color:#5c6b61;margin-top:4px">por {{ $linha['registrado_por'] }}</div>
+                                    @endif
+                                    @if($origemPresenca === 'facial' && !empty($linha['galeria_foto_id']))
+                                        <div style="margin-top:4px">
+                                            <a href="{{ route('galeria.foto', $linha['galeria_foto_id']) }}" target="_blank" rel="noopener" style="font-size:11.5px;font-weight:700">Ver foto</a>
+                                        </div>
                                     @endif
                                 @else
                                     -

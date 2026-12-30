@@ -2,9 +2,9 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Filial;
 use App\Models\GaleriaFoto;
 use App\Models\User;
+use App\Support\ImagemOtimizador;
 use App\Support\PresencaService;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
@@ -73,6 +73,7 @@ class GaleriaController extends Controller
             'legenda' => ['nullable', 'string', 'max:255'],
             'fotos' => ['required', 'array', 'min:1', 'max:12'],
             'fotos.*' => ['required', 'file', 'image', 'mimes:jpg,jpeg,png,webp', 'max:10240'],
+            'reconhecimentos' => ['nullable', 'string', 'max:50000'],
         ], [
             'filial_id.required' => 'Selecione a unidade.',
             'data.required' => 'Informe a data das fotos.',
@@ -92,16 +93,18 @@ class GaleriaController extends Controller
         $legenda = $legenda !== '' ? $legenda : null;
         $dataYmd = $data['data'];
         $arquivos = $request->file('fotos', []);
+        $reconhecimentos = $this->decodificarReconhecimentos($request->input('reconhecimentos'));
         $salvas = [];
+        $fotosCriadas = [];
 
         try {
-            DB::transaction(function () use ($arquivos, $filialId, $dataYmd, $legenda, $user, &$salvas) {
-                foreach ($arquivos as $arquivo) {
+            DB::transaction(function () use ($arquivos, $filialId, $dataYmd, $legenda, $user, &$salvas, &$fotosCriadas) {
+                foreach ($arquivos as $indice => $arquivo) {
                     if (!$arquivo instanceof UploadedFile || !$arquivo->isValid()) {
                         continue;
                     }
 
-                    [$binario, $extensao] = $this->processarImagem($arquivo);
+                    [$binario, $extensao] = ImagemOtimizador::processar($arquivo);
                     $nomeArquivo = Str::uuid()->toString() . '.' . $extensao;
                     $pasta = 'galeria/' . $filialId . '/' . $dataYmd;
                     $caminho = $pasta . '/' . $nomeArquivo;
@@ -109,7 +112,7 @@ class GaleriaController extends Controller
                     Storage::disk('public')->put($caminho, $binario);
                     $salvas[] = $caminho;
 
-                    GaleriaFoto::create([
+                    $fotosCriadas[$indice] = GaleriaFoto::create([
                         'filial_id' => $filialId,
                         'data' => $dataYmd,
                         'arquivo' => $caminho,
@@ -134,11 +137,53 @@ class GaleriaController extends Controller
             ])->withInput();
         }
 
+        $marcados = 0;
+        $ignorados = 0;
+        $listasFechadas = 0;
+        if (!empty($reconhecimentos)) {
+            foreach ($fotosCriadas as $indice => $fotoCriada) {
+                $matches = $reconhecimentos[$indice] ?? $reconhecimentos[(string) $indice] ?? [];
+                if (!is_array($matches) || empty($matches)) {
+                    continue;
+                }
+                try {
+                    $resultado = $this->presencaService->marcarPresencasPorFoto($fotoCriada, $matches, $user);
+                    $marcados += count($resultado['marcados'] ?? []);
+                    $ignorados += (int) ($resultado['ignorados'] ?? 0);
+                    $listasFechadas += (int) ($resultado['listas_fechadas'] ?? 0);
+                } catch (\Throwable $e) {
+                    Log::warning('Falha ao marcar presenças por reconhecimento facial', [
+                        'foto_id' => $fotoCriada->id,
+                        'erro' => $e->getMessage(),
+                    ]);
+                }
+            }
+        }
+
         $quantidade = count($salvas);
+        $mensagem = $quantidade . ' foto' . ($quantidade === 1 ? '' : 's') . ' enviada' . ($quantidade === 1 ? '' : 's') . ' para a galeria.';
+        if ($marcados > 0) {
+            $mensagem .= ' ' . $marcados . ' presença' . ($marcados === 1 ? '' : 's') . ' marcada' . ($marcados === 1 ? '' : 's') . ' automaticamente por reconhecimento facial.';
+        }
+        if ($listasFechadas > 0) {
+            $mensagem .= ' ' . $listasFechadas . ' não marcada' . ($listasFechadas === 1 ? '' : 's') . ' porque a lista está fechada.';
+        } elseif ($ignorados > 0 && $marcados === 0) {
+            $mensagem .= ' Nenhuma presença nova foi marcada (alunos já presentes ou sem cadastro válido).';
+        }
 
         return redirect()
             ->route('galeria.index', ['filial_id' => $filialId, 'data' => $dataYmd])
-            ->with('success', $quantidade . ' foto' . ($quantidade === 1 ? '' : 's') . ' enviada' . ($quantidade === 1 ? '' : 's') . ' para a galeria.');
+            ->with('success', $mensagem);
+    }
+
+    private function decodificarReconhecimentos($raw): array
+    {
+        if (!is_string($raw) || trim($raw) === '') {
+            return [];
+        }
+        $decoded = json_decode($raw, true);
+
+        return is_array($decoded) ? $decoded : [];
     }
 
     public function destroy(GaleriaFoto $foto)
@@ -184,73 +229,6 @@ class GaleriaController extends Controller
         return response()->file(Storage::disk('public')->path($foto->arquivo), [
             'Cache-Control' => 'private, max-age=86400',
         ]);
-    }
-
-    /**
-     * Redimensiona/comprime a imagem para JPEG (até 1600px) quando o GD está disponível.
-     * Se não for possível processar, salva o arquivo original.
-     *
-     * @return array{0: string, 1: string}
-     */
-    private function processarImagem(UploadedFile $arquivo): array
-    {
-        $extensaoOriginal = strtolower((string) $arquivo->getClientOriginalExtension());
-        if (!in_array($extensaoOriginal, ['jpg', 'jpeg', 'png', 'webp'], true)) {
-            $extensaoOriginal = 'jpg';
-        }
-        if ($extensaoOriginal === 'jpeg') {
-            $extensaoOriginal = 'jpg';
-        }
-
-        try {
-            if (function_exists('imagecreatefromstring') && function_exists('imagejpeg')) {
-                $conteudo = file_get_contents($arquivo->getRealPath());
-                if ($conteudo !== false) {
-                    $imagem = @imagecreatefromstring($conteudo);
-                    if ($imagem !== false) {
-                        $largura = imagesx($imagem);
-                        $altura = imagesy($imagem);
-                        $maximo = 1600;
-                        $escala = min(1, $maximo / max(1, $largura), $maximo / max(1, $altura));
-                        $novaLargura = max(1, (int) round($largura * $escala));
-                        $novaAltura = max(1, (int) round($altura * $escala));
-
-                        $destino = imagecreatetruecolor($novaLargura, $novaAltura);
-                        $fundo = imagecolorallocate($destino, 255, 255, 255);
-                        imagefilledrectangle($destino, 0, 0, $novaLargura, $novaAltura, $fundo);
-                        imagecopyresampled(
-                            $destino,
-                            $imagem,
-                            0,
-                            0,
-                            0,
-                            0,
-                            $novaLargura,
-                            $novaAltura,
-                            $largura,
-                            $altura
-                        );
-
-                        ob_start();
-                        imagejpeg($destino, null, 82);
-                        $saida = ob_get_clean();
-
-                        imagedestroy($imagem);
-                        imagedestroy($destino);
-
-                        if (is_string($saida) && $saida !== '') {
-                            return [$saida, 'jpg'];
-                        }
-                    }
-                }
-            }
-        } catch (\Throwable $e) {
-            // usa o arquivo original abaixo
-        }
-
-        $original = file_get_contents($arquivo->getRealPath());
-
-        return [is_string($original) ? $original : '', $extensaoOriginal];
     }
 
     private function usuarioStaff(): User

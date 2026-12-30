@@ -16,6 +16,7 @@ use App\Http\Controllers\RelatorioAlunosController;
 use App\Http\Controllers\PresencaController;
 use App\Http\Controllers\PresencaCheckinController;
 use App\Http\Controllers\GaleriaController;
+use App\Http\Controllers\ReconhecimentoFacialController;
 
 // Auth routes with rate limiting (prevent brute force attacks)
 Route::get('login', [LoginController::class, 'showLoginForm'])->name('login');
@@ -82,4 +83,12 @@ Route::middleware('auth')->group(function () {
     Route::post('/galeria', [GaleriaController::class, 'store'])->name('galeria.store');
     Route::get('/galeria/foto/{foto}', [GaleriaController::class, 'foto'])->name('galeria.foto');
     Route::delete('/galeria/{foto}', [GaleriaController::class, 'destroy'])->name('galeria.destroy');
+});
+
+// Reconhecimento facial (assinaturas faciais e marcação automática por foto)
+Route::middleware('auth')->group(function () {
+    Route::post('/alunos/{aluno}/face', [ReconhecimentoFacialController::class, 'store'])->name('alunos.face.store');
+    Route::delete('/alunos/{aluno}/face', [ReconhecimentoFacialController::class, 'destroy'])->name('alunos.face.destroy');
+    Route::get('/alunos/{aluno}/face-foto', [ReconhecimentoFacialController::class, 'foto'])->name('alunos.face.foto');
+    Route::get('/reconhecimento-facial/descritores', [ReconhecimentoFacialController::class, 'descritores'])->name('reconhecimento.faces');
 });

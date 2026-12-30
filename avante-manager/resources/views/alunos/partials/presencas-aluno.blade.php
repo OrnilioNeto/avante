@@ -49,8 +49,13 @@
                     <td>{{ $presenca['horario'] }}</td>
                     <td style="white-space:nowrap">{{ $presenca['hora'] }}</td>
                     <td>
-                        <span class="badge {{ $presenca['origem'] === 'manual' ? 'badge-neutral' : 'badge-success' }}">
-                            {{ $presenca['origem'] === 'manual' ? 'Manual' : 'QR Code' }}
+                        @php
+                            $origemPresenca = $presenca['origem'] ?? 'qr';
+                            $origemLabel = $origemPresenca === 'manual' ? 'Manual' : ($origemPresenca === 'facial' ? 'Foto' : 'QR Code');
+                            $origemBadge = $origemPresenca === 'manual' ? 'badge-neutral' : ($origemPresenca === 'facial' ? 'badge-warning' : 'badge-success');
+                        @endphp
+                        <span class="badge {{ $origemBadge }}">
+                            {{ $origemLabel }}
                         </span>
                     </td>
                     <td>{{ $presenca['observacao'] ?: '-' }}</td>

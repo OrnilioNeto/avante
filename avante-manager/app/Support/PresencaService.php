@@ -3,7 +3,9 @@
 namespace App\Support;
 
 use App\Models\Aluno;
+use App\Models\AlunoFace;
 use App\Models\Filial;
+use App\Models\GaleriaFoto;
 use App\Models\ListaPresenca;
 use App\Models\Presenca;
 use App\Models\Scopes\FilterByFilialScope;
@@ -256,7 +258,7 @@ class PresencaService
 
         $esperados = $this->alunosEsperados($lista)->keyBy('id');
         $presencas = $lista->presencas()
-            ->with(['aluno.filial', 'unidadeTreino', 'registradoPor'])
+            ->with(['aluno.filial', 'unidadeTreino', 'registradoPor', 'galeriaFoto'])
             ->get()
             ->keyBy('aluno_id');
 
@@ -285,6 +287,7 @@ class PresencaService
                 'registrado_em' => $presenca?->registrado_em,
                 'registrado_por' => $presenca?->registradoPor?->name,
                 'origem' => $presenca?->origem,
+                'galeria_foto_id' => $presenca?->galeria_foto_id,
                 'observacao' => $presenca?->observacao,
             ];
         }
@@ -494,6 +497,95 @@ class PresencaService
             }
 
             return $this->registrarCheckin($lista, $aluno, $user);
+        });
+    }
+
+    /**
+     * Marca presenças automaticamente a partir de rostos reconhecidos em uma foto do treino.
+     * Ignora alunos inativos, de outra unidade, sem consentimento/cadastro facial,
+     * já presentes ou com lista fechada.
+     */
+    public function marcarPresencasPorFoto(GaleriaFoto $foto, array $matches, User $professor): array
+    {
+        $resultado = ['marcados' => [], 'ignorados' => 0, 'listas_fechadas' => 0];
+        $dataYmd = optional($foto->data)->toDateString();
+        if (!$dataYmd) {
+            return $resultado;
+        }
+
+        return DB::transaction(function () use ($foto, $matches, $professor, $dataYmd) {
+            $resultado = ['marcados' => [], 'ignorados' => 0, 'listas_fechadas' => 0];
+            $vistos = [];
+
+            foreach ($matches as $match) {
+                if (!is_array($match)) {
+                    continue;
+                }
+                $alunoId = (int) ($match['aluno_id'] ?? 0);
+                if ($alunoId <= 0 || isset($vistos[$alunoId])) {
+                    continue;
+                }
+                $vistos[$alunoId] = true;
+
+                $aluno = Aluno::query()
+                    ->withoutGlobalScope(FilterByFilialScope::class)
+                    ->with(['filial', 'horarioTreino'])
+                    ->find($alunoId);
+
+                if (!$aluno || $aluno->status !== 'ativo' || (int) $aluno->filial_id !== (int) $foto->filial_id) {
+                    $resultado['ignorados']++;
+                    continue;
+                }
+
+                $faceAtiva = AlunoFace::query()
+                    ->where('aluno_id', $aluno->id)
+                    ->where('ativo', true)
+                    ->whereNotNull('consentimento_aceito_em')
+                    ->exists();
+                if (!$faceAtiva) {
+                    $resultado['ignorados']++;
+                    continue;
+                }
+
+                $lista = $this->obterListaParaCheckinUnidade(
+                    (int) $foto->filial_id,
+                    $dataYmd,
+                    $aluno->horario_treino_id ? (int) $aluno->horario_treino_id : null
+                );
+                if ($lista->estaFechada()) {
+                    $resultado['listas_fechadas']++;
+                    continue;
+                }
+
+                $existe = Presenca::query()
+                    ->where('lista_presenca_id', $lista->id)
+                    ->where('aluno_id', $aluno->id)
+                    ->exists();
+                if ($existe) {
+                    $resultado['ignorados']++;
+                    continue;
+                }
+
+                $distancia = isset($match['distancia']) && is_numeric($match['distancia'])
+                    ? max(0, min(2, (float) $match['distancia']))
+                    : null;
+
+                Presenca::query()->create([
+                    'lista_presenca_id' => $lista->id,
+                    'aluno_id' => $aluno->id,
+                    'filial_aluno_id' => $aluno->filial_id,
+                    'unidade_treino_id' => $foto->filial_id,
+                    'origem' => 'facial',
+                    'registrado_por_user_id' => $professor->id,
+                    'galeria_foto_id' => $foto->id,
+                    'reconhecimento_distancia' => $distancia !== null ? round($distancia, 4) : null,
+                    'registrado_em' => now(),
+                    'observacao' => 'Presença reconhecida automaticamente em foto do treino.',
+                ]);
+                $resultado['marcados'][] = $aluno->nome;
+            }
+
+            return $resultado;
         });
     }
 

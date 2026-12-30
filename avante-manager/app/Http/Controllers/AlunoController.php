@@ -75,6 +75,8 @@ class AlunoController extends Controller
                 ->get()
             : collect();
 
+        $alunoFace = $aluno->alunoFace()->first();
+
         if ($alunoViewOnly) {
             $presencaHoje = $presencaService->historicoAluno($aluno, 5, true);
             $presencasParcialHtml = view('alunos.partials.presencas-aluno', [
@@ -103,7 +105,8 @@ class AlunoController extends Controller
             'presencaChave',
             'alunoViewOnly',
             'galeriaFotos',
-            'hojeGaleria'
+            'hojeGaleria',
+            'alunoFace'
         ));
     }
 

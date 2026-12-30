@@ -85,7 +85,7 @@
             <div>
                 <span class="dashboard-hero__eyebrow">Galeria</span>
                 <h1>Fotos dos treinos</h1>
-                <p>Envie as fotos do treino por unidade e data. Elas aparecem no carrossel da página dos alunos daquela unidade, tanto as fotos de hoje quanto as de dias anteriores.</p>
+                <p>Envie as fotos do treino por unidade e data. Elas aparecem no carrossel da página dos alunos daquela unidade, tanto as fotos de hoje quanto as de dias anteriores. Com o reconhecimento facial ativo, os alunos reconhecidos nas fotos têm a presença marcada automaticamente na lista do dia.</p>
                 <div class="dashboard-actions">
                     <a href="{{ route('presencas.index') }}" class="secondary">Listas de presença</a>
                     <a href="{{ route('alunos.index') }}" class="secondary">Ver alunos</a>
@@ -127,7 +127,8 @@
             @if($filiais->isEmpty())
                 <p class="text-muted" style="margin:0">Nenhuma unidade disponível para a sua conta.</p>
             @else
-                <form id="galeria-upload-form" method="POST" action="{{ route('galeria.store') }}" enctype="multipart/form-data" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;align-items:end">
+                <form id="galeria-upload-form" method="POST" action="{{ route('galeria.store') }}" enctype="multipart/form-data" data-reconhecimento-url="{{ route('reconhecimento.faces') }}" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;align-items:end">
+                    <input type="hidden" name="reconhecimentos" id="galeria-reconhecimentos-input" value="">
                     @csrf
                     <div>
                         <label class="form-label" for="galeria-filial">Unidade</label>
@@ -150,6 +151,13 @@
                         <input type="file" name="fotos[]" id="galeria-fotos-input" accept="image/jpeg,image/png,image/webp" multiple required>
                         <p class="galeria-upload-info">Selecione várias fotos do rolo da câmera. Elas são otimizadas automaticamente para carregar rápido no celular dos alunos.</p>
                         <div class="galeria-upload-status" id="galeria-upload-status" aria-live="polite"></div>
+                    </div>
+                    <div style="grid-column:1/-1;display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap">
+                        <label style="display:flex;gap:8px;align-items:center;font-size:13px;font-weight:700;color:#32415b;cursor:pointer">
+                            <input type="checkbox" name="usar_reconhecimento" id="galeria-usar-reconhecimento" value="1" checked>
+                            Marcar presença automaticamente pelos alunos reconhecidos nas fotos
+                        </label>
+                        <span class="text-muted" id="galeria-reconhecimento-info" style="font-size:12px;line-height:1.5">Verificando cadastros faciais da unidade...</span>
                     </div>
                     <div>
                         <button type="submit" class="btn btn-primary" id="galeria-upload-submit" style="width:100%">Enviar fotos</button>
@@ -236,6 +244,7 @@
 @endsection
 
 @section('page_scripts')
+<script src="{{ asset('js/reconhecimento-facial.js') }}"></script>
 <script>
     (function () {
         const form = document.getElementById('galeria-upload-form');
@@ -245,7 +254,91 @@
         const input = document.getElementById('galeria-fotos-input');
         const status = document.getElementById('galeria-upload-status');
         const submitBtn = document.getElementById('galeria-upload-submit');
+        const filialSelect = document.getElementById('galeria-filial');
+        const reconhecimentoCheck = document.getElementById('galeria-usar-reconhecimento');
+        const reconhecimentoInfo = document.getElementById('galeria-reconhecimento-info');
+        const reconhecimentoInput = document.getElementById('galeria-reconhecimentos-input');
+        const reconhecimentoUrl = form.getAttribute('data-reconhecimento-url') || '/reconhecimento-facial/descritores';
+
+        let alunosFace = [];
+        let alunosFaceFilial = null;
+        let carregandoAlunos = null;
         let busy = false;
+
+        function setStatus(message) {
+            if (status) {
+                status.textContent = message || '';
+            }
+        }
+
+        async function carregarAlunosFace(forcar) {
+            if (!filialSelect || !reconhecimentoCheck || !reconhecimentoCheck.checked) {
+                alunosFace = [];
+                return [];
+            }
+            const filialId = filialSelect.value;
+            if (!filialId) {
+                alunosFace = [];
+                return [];
+            }
+            if (!forcar && alunosFaceFilial === filialId) {
+                return alunosFace;
+            }
+            if (carregandoAlunos && carregandoAlunos.filial === filialId) {
+                return carregandoAlunos.promise;
+            }
+            if (reconhecimentoInfo) {
+                reconhecimentoInfo.textContent = 'Carregando cadastros faciais da unidade...';
+            }
+            const promise = (async function () {
+                try {
+                    const resp = await fetch(reconhecimentoUrl + '?filial_id=' + encodeURIComponent(filialId), {
+                        headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+                        credentials: 'same-origin'
+                    });
+                    if (!resp.ok) {
+                        throw new Error('http');
+                    }
+                    const data = await resp.json();
+                    const lista = Array.isArray(data.alunos) ? data.alunos : [];
+                    alunosFace = lista;
+                    alunosFaceFilial = filialId;
+                    if (reconhecimentoInfo) {
+                        reconhecimentoInfo.textContent = lista.length
+                            ? lista.length + ' aluno(s) com reconhecimento facial ativo nesta unidade.'
+                            : 'Nenhum aluno com reconhecimento facial ativo nesta unidade; as fotos ser?o enviadas sem marca??o autom?tica.';
+                    }
+                    return lista;
+                } catch (e) {
+                    alunosFace = [];
+                    alunosFaceFilial = null;
+                    if (reconhecimentoInfo) {
+                        reconhecimentoInfo.textContent = 'Reconhecimento facial indispon?vel no momento; as fotos ser?o enviadas sem marca??o autom?tica.';
+                    }
+                    return [];
+                } finally {
+                    carregandoAlunos = null;
+                }
+            })();
+            carregandoAlunos = { filial: filialId, promise: promise };
+            return promise;
+        }
+
+        if (filialSelect) {
+            filialSelect.addEventListener('change', function () {
+                alunosFaceFilial = null;
+                alunosFace = [];
+                carregarAlunosFace(true);
+            });
+        }
+        if (reconhecimentoCheck) {
+            reconhecimentoCheck.addEventListener('change', function () {
+                if (reconhecimentoCheck.checked) {
+                    carregarAlunosFace(false);
+                }
+            });
+        }
+        carregarAlunosFace(false);
 
         function loadImage(file) {
             return new Promise(function (resolve, reject) {
@@ -304,6 +397,44 @@
             }
         }
 
+        async function reconhecerArquivos(arquivos) {
+            const resultados = {};
+            if (!reconhecimentoCheck || !reconhecimentoCheck.checked) {
+                return resultados;
+            }
+            const alunos = await carregarAlunosFace(false);
+            if (!alunos.length) {
+                return resultados;
+            }
+            if (!window.AvanteFace) {
+                return resultados;
+            }
+            setStatus('Carregando modelo de reconhecimento facial...');
+            await window.AvanteFace.carregar();
+            for (let i = 0; i < arquivos.length; i++) {
+                setStatus('Reconhecendo rostos: foto ' + (i + 1) + ' de ' + arquivos.length + '...');
+                let descritores = [];
+                try {
+                    descritores = await window.AvanteFace.detectarDescritores(arquivos[i]);
+                } catch (e) {
+                    descritores = [];
+                }
+                const porAluno = {};
+                for (let j = 0; j < descritores.length; j++) {
+                    const match = window.AvanteFace.melhorCorrespondencia(descritores[j], alunos, { limite: 0.48, margem: 0.06 });
+                    if (match) {
+                        const atual = porAluno[match.aluno_id];
+                        if (!atual || match.distancia < atual.distancia) {
+                            porAluno[match.aluno_id] = { aluno_id: match.aluno_id, distancia: match.distancia };
+                        }
+                    }
+                }
+                resultados[i] = Object.keys(porAluno).map(function (k) { return porAluno[k]; });
+                await new Promise(function (resolve) { setTimeout(resolve, 0); });
+            }
+            return resultados;
+        }
+
         if (input) {
             input.addEventListener('change', function () {
                 if (status) {
@@ -330,28 +461,37 @@
             if (submitBtn) {
                 submitBtn.disabled = true;
             }
-            if (status) {
-                status.textContent = 'Otimizando fotos antes do envio...';
-            }
             try {
+                if (reconhecimentoInput) {
+                    reconhecimentoInput.value = '';
+                }
+                setStatus('Otimizando fotos antes do envio...');
                 const dt = new DataTransfer();
                 for (let i = 0; i < input.files.length; i++) {
                     const processada = await comprimir(input.files[i]);
                     dt.items.add(processada);
                 }
                 input.files = dt.files;
-                if (status) {
-                    status.textContent = 'Enviando fotos...';
+
+                let resultados = {};
+                if (reconhecimentoCheck && reconhecimentoCheck.checked) {
+                    try {
+                        resultados = await reconhecerArquivos(Array.from(dt.files));
+                    } catch (e) {
+                        resultados = {};
+                    }
                 }
+                if (reconhecimentoInput) {
+                    reconhecimentoInput.value = JSON.stringify(resultados);
+                }
+                setStatus('Enviando fotos...');
                 form.submit();
             } catch (e) {
                 busy = false;
                 if (submitBtn) {
                     submitBtn.disabled = false;
                 }
-                if (status) {
-                    status.textContent = 'Não foi possível preparar as fotos. Tente novamente.';
-                }
+                setStatus('N?o foi poss?vel preparar as fotos. Tente novamente.');
             }
         });
     })();
